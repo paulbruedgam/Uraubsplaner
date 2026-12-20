@@ -26,7 +26,11 @@ const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'A
   'September', 'Oktober', 'November', 'Dezember'];
 const SPEICHER_SCHLUESSEL = 'urlaubsplaner.v1';
 
-const zustand = { jahr: 2027, land: 'BW', tage: 25, ferien: true, urlaub: {} };
+// Auswählbare Jahre: aktuelles Jahr bis aktuelles Jahr + 9
+const JAHR_START = new Date().getUTCFullYear();
+const JAHR_ENDE = JAHR_START + 9;
+
+const zustand = { jahr: JAHR_START, land: 'BW', tage: 25, ferien: true, urlaub: {} };
 const datenCache = {};
 let letzteAnsicht = null;      // { tagesliste, urlaub, data }
 let vorschlag = [];            // Ergebnis der Vorschlagsberechnung
@@ -145,8 +149,13 @@ async function ladeDaten(jahr) {
   if (!datenCache[jahr]) {
     try {
       const antwort = await fetch(`data/ferien-${jahr}.json`, { cache: 'no-cache' });
-      if (!antwort.ok) throw new Error(String(antwort.status));
-      datenCache[jahr] = await antwort.json();
+      if (antwort.status === 404) {
+        // Für dieses Jahr gibt es noch keine Datei: neutraler Hinweis, nur Feiertage
+        datenCache[jahr] = { ferien: {}, quelle: null, hinweis: null, keineDatei: true };
+      } else {
+        if (!antwort.ok) throw new Error(String(antwort.status));
+        datenCache[jahr] = await antwort.json();
+      }
     } catch (fehler) {
       datenCache[jahr] = { ferien: {}, quelle: null, hinweis: null, fehler: true };
     }
@@ -304,6 +313,9 @@ function renderHinweis(data, tagesliste) {
   const meldungen = [];
   if (data.fehler) {
     meldungen.push(`Die Ferien-Datei für ${zustand.jahr} konnte nicht geladen werden. Die Seite muss über http(s) laufen, z. B. auf GitHub Pages, nicht als lokale Datei.`);
+  }
+  if (data.keineDatei) {
+    meldungen.push(`Für ${zustand.jahr} liegen noch keine Ferientermine vor. Angezeigt werden die Feiertage.`);
   }
   if (data.hinweis) meldungen.push(data.hinweis);
   const hatFerien = data.ferien && (data.ferien[zustand.land] || []).length > 0;
@@ -552,7 +564,7 @@ function laden() {
     const roh = localStorage.getItem(SPEICHER_SCHLUESSEL);
     if (!roh) return;
     const d = JSON.parse(roh);
-    if ([2027, 2028].includes(d.jahr)) zustand.jahr = d.jahr;
+    if (Number.isInteger(d.jahr) && d.jahr >= JAHR_START && d.jahr <= JAHR_ENDE) zustand.jahr = d.jahr;
     if (LAENDER.some(l => l.code === d.land)) zustand.land = d.land;
     if (Number.isInteger(d.tage) && d.tage >= 0 && d.tage <= 365) zustand.tage = d.tage;
     if (typeof d.ferien === 'boolean') zustand.ferien = d.ferien;
@@ -561,7 +573,15 @@ function laden() {
 }
 
 function formularAusZustand() {
-  $('jahr').value = String(zustand.jahr);
+  const jahrAuswahl = $('jahr');
+  jahrAuswahl.innerHTML = '';
+  for (let j = JAHR_START; j <= JAHR_ENDE; j++) {
+    const option = document.createElement('option');
+    option.value = String(j);
+    option.textContent = String(j);
+    jahrAuswahl.appendChild(option);
+  }
+  jahrAuswahl.value = String(zustand.jahr);
   $('tage').value = String(zustand.tage);
   $('land').value = zustand.land;
   $('ferien').checked = zustand.ferien;

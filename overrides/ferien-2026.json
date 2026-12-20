@@ -1,0 +1,204 @@
+{
+  "jahr": 2026,
+  "quelle": "Kultusministerkonferenz (KMK), Ferienkalender Schuljahr 2026/2027, Stand 09.10.2025 (https://www.kmk.org/service/ferienregelung/ferienkalender.html)",
+  "hinweis": "Manuell übernommene Overrides: Herbst- und Weihnachtsferien 2026 laut KMK-Tabelle. Sie haben Vorrang vor der Community-Quelle.",
+  "ferien": {
+    "BW": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-26",
+        "bis": "2026-10-30"
+      },
+      {
+        "art": "Herbstferien (einzelner Tag)",
+        "von": "2026-10-31",
+        "bis": "2026-10-31"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-09"
+      }
+    ],
+    "BY": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-11-02",
+        "bis": "2026-11-06"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-24",
+        "bis": "2027-01-08"
+      }
+    ],
+    "BE": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-19",
+        "bis": "2026-10-31"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-02"
+      }
+    ],
+    "BB": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-19",
+        "bis": "2026-10-30"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-02"
+      }
+    ],
+    "HB": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-12",
+        "bis": "2026-10-24"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-09"
+      }
+    ],
+    "HH": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-19",
+        "bis": "2026-10-30"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-21",
+        "bis": "2027-01-01"
+      }
+    ],
+    "HE": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-05",
+        "bis": "2026-10-17"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-12"
+      }
+    ],
+    "MV": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-15",
+        "bis": "2026-10-24"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-21",
+        "bis": "2027-01-02"
+      }
+    ],
+    "NI": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-12",
+        "bis": "2026-10-24"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-09"
+      }
+    ],
+    "NW": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-17",
+        "bis": "2026-10-31"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-06"
+      }
+    ],
+    "RP": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-05",
+        "bis": "2026-10-16"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-08"
+      }
+    ],
+    "SL": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-05",
+        "bis": "2026-10-16"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-21",
+        "bis": "2026-12-31"
+      }
+    ],
+    "SN": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-12",
+        "bis": "2026-10-24"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-02"
+      }
+    ],
+    "ST": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-19",
+        "bis": "2026-10-30"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-21",
+        "bis": "2027-01-02"
+      }
+    ],
+    "SH": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-12",
+        "bis": "2026-10-24"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-21",
+        "bis": "2027-01-06"
+      }
+    ],
+    "TH": [
+      {
+        "art": "Herbstferien",
+        "von": "2026-10-12",
+        "bis": "2026-10-24"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2026-12-23",
+        "bis": "2027-01-02"
+      }
+    ]
+  }
+}

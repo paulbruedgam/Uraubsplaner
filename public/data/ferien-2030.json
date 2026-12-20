@@ -1,0 +1,38 @@
+{
+  "community": 1,
+  "jahr": 2030,
+  "quelle": "Community-Daten ferien-api-data (ICS, https://github.com/paulbrejla/ferien-api-data), Overrides aus der KMK-Tabelle, soweit vorhanden",
+  "stand": "2026-12-20",
+  "hinweis": "Für 15 von 16 Bundesländern liegen noch keine Ferientermine vor. Herbst- und Weihnachtsferien sind nicht für alle Bundesländer verfügbar (Community-Daten: 1 von 16 Bundesländern).",
+  "fehlend": [
+    "BW",
+    "BY",
+    "BE",
+    "BB",
+    "HB",
+    "HH",
+    "MV",
+    "NI",
+    "NW",
+    "RP",
+    "SL",
+    "SN",
+    "ST",
+    "SH",
+    "TH"
+  ],
+  "ferien": {
+    "HE": [
+      {
+        "art": "Osterferien",
+        "von": "2030-04-08",
+        "bis": "2030-04-22"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2030-07-22",
+        "bis": "2030-08-30"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "community": 0,
+  "jahr": 2035,
+  "quelle": "Community-Daten ferien-api-data (ICS, https://github.com/paulbrejla/ferien-api-data), Overrides aus der KMK-Tabelle, soweit vorhanden",
+  "stand": "2026-12-20",
+  "hinweis": "Für 16 von 16 Bundesländern liegen noch keine Ferientermine vor. Herbst- und Weihnachtsferien sind nicht für alle Bundesländer verfügbar (Community-Daten: 0 von 16 Bundesländern).",
+  "fehlend": [
+    "BW",
+    "BY",
+    "BE",
+    "BB",
+    "HB",
+    "HH",
+    "HE",
+    "MV",
+    "NI",
+    "NW",
+    "RP",
+    "SL",
+    "SN",
+    "ST",
+    "SH",
+    "TH"
+  ],
+  "ferien": {}
+}

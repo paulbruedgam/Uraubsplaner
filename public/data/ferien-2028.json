@@ -1,6 +1,126 @@
 {
+  "community": 4,
   "jahr": 2028,
-  "quelle": null,
-  "hinweis": "Für 2028 liegen keine verifizierten Ferientermine vor. Die KMK hat die Termine des Schuljahres 2027/2028 noch nicht im Ferienkalender veröffentlicht. Die angezeigten Feiertage sind berechnet und gelten unabhängig davon.",
-  "ferien": {}
+  "quelle": "Community-Daten ferien-api-data (ICS, https://github.com/paulbrejla/ferien-api-data), Overrides aus der KMK-Tabelle, soweit vorhanden",
+  "stand": "2026-12-20",
+  "hinweis": "Für 12 von 16 Bundesländern liegen noch keine Ferientermine vor. Herbst- und Weihnachtsferien sind nicht für alle Bundesländer verfügbar (Community-Daten: 4 von 16 Bundesländern).",
+  "fehlend": [
+    "BY",
+    "BE",
+    "BB",
+    "HB",
+    "HH",
+    "MV",
+    "NI",
+    "RP",
+    "SL",
+    "ST",
+    "SH",
+    "TH"
+  ],
+  "ferien": {
+    "BW": [
+      {
+        "art": "Osterferien",
+        "von": "2028-04-18",
+        "bis": "2028-04-22"
+      },
+      {
+        "art": "Pfingstferien",
+        "von": "2028-06-06",
+        "bis": "2028-06-17"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2028-07-27",
+        "bis": "2028-09-09"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2028-10-30",
+        "bis": "2028-11-03"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2028-12-23",
+        "bis": "2029-01-05"
+      }
+    ],
+    "HE": [
+      {
+        "art": "Osterferien",
+        "von": "2028-04-03",
+        "bis": "2028-04-14"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2028-07-03",
+        "bis": "2028-08-11"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2028-10-09",
+        "bis": "2028-10-20"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2028-12-27",
+        "bis": "2029-01-12"
+      }
+    ],
+    "NW": [
+      {
+        "art": "Osterferien",
+        "von": "2028-04-10",
+        "bis": "2028-04-21"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2028-07-10",
+        "bis": "2028-08-22"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2028-10-23",
+        "bis": "2028-11-03"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2028-12-21",
+        "bis": "2029-01-05"
+      }
+    ],
+    "SN": [
+      {
+        "art": "Winterferien",
+        "von": "2028-02-14",
+        "bis": "2028-02-26"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2028-04-14",
+        "bis": "2028-04-22"
+      },
+      {
+        "art": "Osterferien (Beweglicher Ferientag)",
+        "von": "2028-05-26",
+        "bis": "2028-05-26"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2028-07-22",
+        "bis": "2028-09-01"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2028-10-23",
+        "bis": "2028-11-03"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2028-12-23",
+        "bis": "2029-01-03"
+      }
+    ]
+  }
 }

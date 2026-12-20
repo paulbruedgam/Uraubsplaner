@@ -1,0 +1,50 @@
+name: Ferien aktualisieren
+
+on:
+  schedule:
+    # 1. Tag jedes Monats, 03:17 UTC
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ferien-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      geaendert: ${{ steps.diff.outputs.geaendert }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Ferien-Daten erzeugen
+        run: node scripts/update-ferien.mjs
+      - name: Änderungen prüfen
+        id: diff
+        run: |
+          if git diff --quiet -- public/data && [ -z "$(git ls-files --others --exclude-standard public/data)" ]; then
+            echo "geaendert=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "geaendert=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Commit und Push auf main
+        if: steps.diff.outputs.geaendert == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          git commit -m "Ferien-Daten aktualisieren ($(date -u +%Y-%m))"
+          git push origin HEAD:main
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.geaendert == 'true'
+    uses: ./.github/workflows/pages.yml

@@ -1,0 +1,424 @@
+{
+  "jahr": 2027,
+  "quelle": "Kultusministerkonferenz (KMK), Ferienkalender Schuljahr 2026/2027, Stand 09.10.2025 (https://www.kmk.org/service/ferienregelung/ferienkalender.html)",
+  "hinweis": "Manuell übernommene Overrides aus der KMK-Tabelle 2026/2027. Sie haben Vorrang vor der Community-Quelle. Herbst- und Weihnachtsferien 2027/28 sind hier noch nicht enthalten.",
+  "ferien": {
+    "BW": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-09"
+      },
+      {
+        "art": "Ostern/Frühjahr (einzelner Tag)",
+        "von": "2027-03-25",
+        "bis": "2027-03-25"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-30",
+        "bis": "2027-04-03"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten",
+        "von": "2027-05-18",
+        "bis": "2027-05-29"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-29",
+        "bis": "2027-09-11"
+      }
+    ],
+    "BY": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-24",
+        "bis": "2027-01-08"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-02-08",
+        "bis": "2027-02-12"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-02"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten",
+        "von": "2027-05-18",
+        "bis": "2027-05-28"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-08-02",
+        "bis": "2027-09-13"
+      }
+    ],
+    "BE": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-02"
+      },
+      {
+        "art": "Winter",
+        "von": "2027-02-01",
+        "bis": "2027-02-06"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-02"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-07",
+        "bis": "2027-05-07"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten",
+        "von": "2027-05-18",
+        "bis": "2027-05-19"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-01",
+        "bis": "2027-08-14"
+      }
+    ],
+    "BB": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-02"
+      },
+      {
+        "art": "Winter",
+        "von": "2027-02-01",
+        "bis": "2027-02-06"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-03"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-18",
+        "bis": "2027-05-18"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-01",
+        "bis": "2027-08-14"
+      }
+    ],
+    "HB": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-09"
+      },
+      {
+        "art": "Winter",
+        "von": "2027-02-01",
+        "bis": "2027-02-02"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-03"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-07",
+        "bis": "2027-05-07"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-18",
+        "bis": "2027-05-18"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-08",
+        "bis": "2027-08-18"
+      }
+    ],
+    "HH": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-21",
+        "bis": "2027-01-01"
+      },
+      {
+        "art": "Winter (einzelner Tag)",
+        "von": "2027-01-29",
+        "bis": "2027-01-29"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-01",
+        "bis": "2027-03-12"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten",
+        "von": "2027-05-07",
+        "bis": "2027-05-14"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-01",
+        "bis": "2027-08-11"
+      }
+    ],
+    "HE": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-12"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-02"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-06-28",
+        "bis": "2027-08-06"
+      }
+    ],
+    "MV": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-21",
+        "bis": "2027-01-02"
+      },
+      {
+        "art": "Winter",
+        "von": "2027-02-08",
+        "bis": "2027-02-19"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-24",
+        "bis": "2027-04-02"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-07",
+        "bis": "2027-05-07"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten",
+        "von": "2027-05-14",
+        "bis": "2027-05-18"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-05",
+        "bis": "2027-08-14"
+      }
+    ],
+    "NI": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-09"
+      },
+      {
+        "art": "Winter",
+        "von": "2027-02-01",
+        "bis": "2027-02-02"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-03"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-07",
+        "bis": "2027-05-07"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-18",
+        "bis": "2027-05-18"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-08",
+        "bis": "2027-08-18"
+      }
+    ],
+    "NW": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-06"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-03"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-18",
+        "bis": "2027-05-18"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-19",
+        "bis": "2027-08-31"
+      }
+    ],
+    "RP": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-08"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-02"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-06-28",
+        "bis": "2027-08-06"
+      }
+    ],
+    "SL": [
+      {
+        "art": "Winter",
+        "von": "2027-02-08",
+        "bis": "2027-02-12"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-30",
+        "bis": "2027-04-09"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-06-28",
+        "bis": "2027-08-06"
+      }
+    ],
+    "SN": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-02"
+      },
+      {
+        "art": "Winter",
+        "von": "2027-02-08",
+        "bis": "2027-02-19"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-26",
+        "bis": "2027-04-02"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-07",
+        "bis": "2027-05-07"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten",
+        "von": "2027-05-15",
+        "bis": "2027-05-18"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-10",
+        "bis": "2027-08-20"
+      }
+    ],
+    "ST": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-21",
+        "bis": "2027-01-02"
+      },
+      {
+        "art": "Winter",
+        "von": "2027-02-01",
+        "bis": "2027-02-06"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-03-27"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten",
+        "von": "2027-05-15",
+        "bis": "2027-05-22"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-10",
+        "bis": "2027-08-20"
+      }
+    ],
+    "SH": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-21",
+        "bis": "2027-01-06"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-30",
+        "bis": "2027-04-10"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-07",
+        "bis": "2027-05-07"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-03",
+        "bis": "2027-08-14"
+      }
+    ],
+    "TH": [
+      {
+        "art": "Weihnachten",
+        "von": "2026-12-23",
+        "bis": "2027-01-02"
+      },
+      {
+        "art": "Winter",
+        "von": "2027-02-01",
+        "bis": "2027-02-06"
+      },
+      {
+        "art": "Ostern/Frühjahr",
+        "von": "2027-03-22",
+        "bis": "2027-04-03"
+      },
+      {
+        "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
+        "von": "2027-05-07",
+        "bis": "2027-05-07"
+      },
+      {
+        "art": "Sommer",
+        "von": "2027-07-10",
+        "bis": "2027-08-20"
+      }
+    ]
+  }
+}

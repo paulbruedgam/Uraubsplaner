@@ -49,3 +49,12 @@ README.md           Dokumentation
 public/fonts/       IBM Plex Sans und Mono (SIL Open Font License)
 .github/workflows/  Deployment nach GitHub Pages
 ```
+
+## Ferien-Daten und Jahresauswahl
+
+- Auswählbare Jahre: aktuelles Jahr bis aktuelles Jahr + 9.
+- Feiertage werden für jedes Jahr berechnet.
+- Schulferien stammen aus `public/data/ferien-JAHR.json`. Die Datei wird vom Workflow `.github/workflows/update-ferien.yml` monatlich (1. des Monats) über `scripts/update-ferien.mjs` erzeugt und direkt auf `main` committet. Der Workflow startet danach das Pages-Deployment.
+- Quellen: Community-Daten (ICS, `paulbrejla/ferien-api-data`) und die manuell gepflegten KMK-Tabellen in `overrides/`. Overrides haben Vorrang. Abweichungen zwischen beiden stehen in der Job-Zusammenfassung.
+- Fehlt ein Bundesland oder ein Jahr in der Quelle, zeigt die App einen Hinweis an. Nur Feiertage werden dann dargestellt.
+- Damit der Workflow pushen kann: Repository-Einstellung „Settings → Actions → General → Workflow permissions“ auf „Read and write permissions“ setzen.

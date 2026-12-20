@@ -1,1 +1,47 @@
-# urlaubsplaner.github.io
+# Urlaubsplaner
+
+Statische Web-App zur Planung des Jahresurlaubs: Feiertage, Schulferien und Vorschläge für Urlaubsblöcke mit möglichst vielen freien Tagen am Stück.
+
+Live: https://paulbruedgam.github.io/Uraubsplaner/
+
+## Funktionen
+
+- Eingabe: Jahr (2027, 2028), Anzahl Urlaubstage, Bundesland, Schulferien ein/aus
+- Feiertage werden berechnet (Ostern nach Gauß, bewegliche Feiertage, landesspezifische Feiertage)
+- Schulferien aus `data/ferien-JAHR.json`
+- Klick auf einen Werktag setzt oder entfernt Urlaub
+- Vorschlag für Urlaubsblöcke (Heuristik: Verhältnis freie Tage am Stück zu Urlaubstagen)
+- Export als CSV (alle Tage des Jahres) und ICS (nur Urlaubstage)
+- Eingaben und Urlaub werden im Browser gespeichert (`localStorage`)
+
+## Daten
+
+| Datei | Inhalt | Stand |
+|---|---|---|
+| `data/ferien-2027.json` | Schulferien aus dem KMK-Ferienkalender 2026/2027 | KMK, Stand 09.10.2025 |
+| `data/ferien-2028.json` | leer, noch keine verifizierte Quelle | – |
+
+Bekannte Lücken:
+- Herbstferien 2027 und Weihnachtsferien 2027/2028 fehlen, weil sie im KMK-Kalender 2026/2027 nicht enthalten sind.
+- Für 2028 liegen keine verifizierten Ferientermine vor.
+
+Ferien-Daten werden von Hand aus der jeweiligen KMK-Tabelle übernommen. Vor einer Aktualisierung die Quelle prüfen.
+
+## Lokal starten
+
+Die Ferien-Daten werden per `fetch` geladen, die Seite muss daher über einen Webserver laufen, z. B.:
+
+```bash
+python3 -m http.server 8000
+```
+
+Danach `http://localhost:8000` öffnen.
+
+## Struktur
+
+```
+index.html          Oberfläche
+css/style.css       Styles
+js/app.js           Logik (Feiertage, Ferien, Vorschlag, Export)
+data/               Schulferien je Jahr
+```

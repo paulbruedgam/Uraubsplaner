@@ -1,0 +1,613 @@
+'use strict';
+
+/* Urlaubsplaner: Feiertage (berechnet), Schulferien (aus data/ferien-JAHR.json), Urlaubsplanung. */
+
+const LAENDER = [
+  { code: 'BW', name: 'Baden-Württemberg', extra: ['HK', 'FRONLEICHNAM', 'ALLERHEILIGEN'] },
+  { code: 'BY', name: 'Bayern', extra: ['HK', 'FRONLEICHNAM', 'MARIA_HIMMELFAHRT', 'ALLERHEILIGEN'] },
+  { code: 'BE', name: 'Berlin', extra: ['FRAUENTAG'] },
+  { code: 'BB', name: 'Brandenburg', extra: ['REFORMATION'] },
+  { code: 'HB', name: 'Bremen', extra: ['REFORMATION'] },
+  { code: 'HH', name: 'Hamburg', extra: ['REFORMATION'] },
+  { code: 'HE', name: 'Hessen', extra: ['FRONLEICHNAM'] },
+  { code: 'MV', name: 'Mecklenburg-Vorpommern', extra: ['FRAUENTAG', 'REFORMATION'] },
+  { code: 'NI', name: 'Niedersachsen', extra: ['REFORMATION'] },
+  { code: 'NW', name: 'Nordrhein-Westfalen', extra: ['FRONLEICHNAM', 'ALLERHEILIGEN'] },
+  { code: 'RP', name: 'Rheinland-Pfalz', extra: ['FRONLEICHNAM', 'ALLERHEILIGEN'] },
+  { code: 'SL', name: 'Saarland', extra: ['FRONLEICHNAM', 'ALLERHEILIGEN'] },
+  { code: 'SN', name: 'Sachsen', extra: ['REFORMATION', 'BUSSTAG'] },
+  { code: 'ST', name: 'Sachsen-Anhalt', extra: ['HK', 'REFORMATION'] },
+  { code: 'SH', name: 'Schleswig-Holstein', extra: [] },
+  { code: 'TH', name: 'Thüringen', extra: ['REFORMATION'] },
+];
+
+const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August',
+  'September', 'Oktober', 'November', 'Dezember'];
+const SPEICHER_SCHLUESSEL = 'urlaubsplaner.v1';
+
+const zustand = { jahr: 2027, land: 'BW', tage: 25, ferien: true, urlaub: {} };
+const datenCache = {};
+let letzteAnsicht = null;      // { tagesliste, urlaub, data }
+let vorschlag = [];            // Ergebnis der Vorschlagsberechnung
+let vorschlagMeldung = '';
+
+const $ = id => document.getElementById(id);
+
+/* ---------- Datum (alles in UTC, damit Zeitzonen keine Rolle spielen) ---------- */
+
+function tagUTC(j, m, t) { return new Date(Date.UTC(j, m, t)); }
+function plusTage(d, n) { return new Date(d.getTime() + n * 86400000); }
+function schluessel(d) { return d.toISOString().slice(0, 10); }
+function ausSchluessel(s) { const [j, m, t] = s.split('-').map(Number); return tagUTC(j, m - 1, t); }
+function istWochenende(d) { const w = d.getUTCDay(); return w === 0 || w === 6; }
+
+function datumDE(d, mitWochentag = true) {
+  return d.toLocaleDateString('de-DE', {
+    weekday: mitWochentag ? 'short' : undefined,
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
+  });
+}
+
+function kurzDE(d) {
+  return d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+}
+
+function landName(code) {
+  const land = LAENDER.find(l => l.code === code);
+  return land ? land.name : code;
+}
+
+/* ---------- Feiertage ---------- */
+
+// Ostersonntag nach dem Gauß-Algorithmus (gregorianischer Kalender)
+function osterSonntag(j) {
+  const a = j % 19, b = Math.floor(j / 100), c = j % 100;
+  const d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const monat = Math.floor((h + l - 7 * m + 114) / 31);
+  const tag = ((h + l - 7 * m + 114) % 31) + 1;
+  return tagUTC(j, monat - 1, tag);
+}
+
+// Map: Schlüssel (YYYY-MM-DD) -> Name des Feiertags
+function feiertageFuer(jahr, landCode) {
+  const ostern = osterSonntag(jahr);
+  const liste = [
+    [tagUTC(jahr, 0, 1), 'Neujahr'],
+    [plusTage(ostern, -2), 'Karfreitag'],
+    [ostern, 'Ostersonntag'],
+    [plusTage(ostern, 1), 'Ostermontag'],
+    [tagUTC(jahr, 4, 1), 'Tag der Arbeit'],
+    [plusTage(ostern, 39), 'Christi Himmelfahrt'],
+    [plusTage(ostern, 49), 'Pfingstsonntag'],
+    [plusTage(ostern, 50), 'Pfingstmontag'],
+    [tagUTC(jahr, 9, 3), 'Tag der Deutschen Einheit'],
+    [tagUTC(jahr, 11, 25), '1. Weihnachtstag'],
+    [tagUTC(jahr, 11, 26), '2. Weihnachtstag'],
+  ];
+
+  // Buß- und Bettag: Mittwoch vor dem 23. November
+  const nov22 = tagUTC(jahr, 10, 22);
+  const busstag = plusTage(nov22, -((nov22.getUTCDay() - 3 + 7) % 7));
+
+  const zusatz = {
+    HK: [tagUTC(jahr, 0, 6), 'Heilige Drei Könige'],
+    FRAUENTAG: [tagUTC(jahr, 2, 8), 'Internationaler Frauentag'],
+    FRONLEICHNAM: [plusTage(ostern, 60), 'Fronleichnam'],
+    MARIA_HIMMELFAHRT: [tagUTC(jahr, 7, 15), 'Mariä Himmelfahrt'],
+    ALLERHEILIGEN: [tagUTC(jahr, 10, 1), 'Allerheiligen'],
+    REFORMATION: [tagUTC(jahr, 9, 31), 'Reformationstag'],
+    BUSSTAG: [busstag, 'Buß- und Bettag'],
+  };
+
+  const land = LAENDER.find(l => l.code === landCode);
+  if (land) land.extra.forEach(k => liste.push(zusatz[k]));
+
+  return new Map(liste.map(([d, name]) => [schluessel(d), name]));
+}
+
+/* ---------- Schulferien ---------- */
+
+// Map: Schlüssel -> Liste der Ferienbezeichnungen (nur Tage im gewählten Jahr)
+function ferienFuer(jahr, eintraege) {
+  const karte = new Map();
+  (eintraege || []).forEach(e => {
+    const ende = ausSchluessel(e.bis);
+    for (let x = ausSchluessel(e.von); x <= ende; x = plusTage(x, 1)) {
+      if (x.getUTCFullYear() !== jahr) continue;
+      const k = schluessel(x);
+      if (!karte.has(k)) karte.set(k, []);
+      karte.get(k).push(e.art);
+    }
+  });
+  return karte;
+}
+
+// Ferienzeiträume, auf das Jahr begrenzt (für die Tabelle)
+function ferienZeilen(jahr, eintraege) {
+  const start = tagUTC(jahr, 0, 1), ende = tagUTC(jahr, 11, 31);
+  return (eintraege || [])
+    .map(e => {
+      const v = ausSchluessel(e.von), b = ausSchluessel(e.bis);
+      return { art: e.art, von: v < start ? start : v, bis: b > ende ? ende : b };
+    })
+    .filter(z => z.von <= z.bis);
+}
+
+/* ---------- Daten laden und Jahr aufbauen ---------- */
+
+async function ladeDaten(jahr) {
+  if (!datenCache[jahr]) {
+    try {
+      const antwort = await fetch(`data/ferien-${jahr}.json`, { cache: 'no-cache' });
+      if (!antwort.ok) throw new Error(String(antwort.status));
+      datenCache[jahr] = await antwort.json();
+    } catch (fehler) {
+      datenCache[jahr] = { ferien: {}, quelle: null, hinweis: null, fehler: true };
+    }
+  }
+  return datenCache[jahr];
+}
+
+function baueTagesliste(jahr, landCode, data) {
+  const ft = feiertageFuer(jahr, landCode);
+  const fe = ferienFuer(jahr, data.ferien && data.ferien[landCode]);
+  const liste = [];
+  for (let d = tagUTC(jahr, 0, 1); d.getUTCFullYear() === jahr; d = plusTage(d, 1)) {
+    const k = schluessel(d);
+    liste.push({ d, k, we: istWochenende(d), ft: ft.get(k) || null, fe: fe.get(k) || [] });
+  }
+  return liste;
+}
+
+function urlaubsSet(tagesliste) {
+  const gespeichert = new Set(zustand.urlaub[zustand.jahr] || []);
+  return new Set(tagesliste.filter(t => gespeichert.has(t.k) && !t.we && !t.ft).map(t => t.k));
+}
+
+function laengsterBlock(tagesliste, urlaub) {
+  let max = 0, akt = 0;
+  tagesliste.forEach(t => {
+    const frei = t.we || !!t.ft || urlaub.has(t.k);
+    akt = frei ? akt + 1 : 0;
+    if (akt > max) max = akt;
+  });
+  return max;
+}
+
+/* ---------- Vorschlag: Urlaubsblöcke mit vielen freien Tagen am Stück ---------- */
+
+// Heuristik: Werktage ohne Feiertag/Urlaub bilden Läufe zwischen freien Tagen.
+// Ein Lauf wird gewählt, wenn das Verhältnis (freie Tage am Stück / Urlaubstage) >= 2 ist.
+// Ergebnis wird nach jeder Auswahl neu berechnet, weil sich Blöcke verbinden.
+function berechneVorschlag(tagesliste, urlaub, budget) {
+  const n = tagesliste.length;
+  const picked = new Array(n).fill(false);
+  const frei = new Array(n).fill(false);
+  const picks = [];
+  let rest = budget;
+
+  while (rest > 0) {
+    for (let i = 0; i < n; i++) {
+      const t = tagesliste[i];
+      frei[i] = t.we || !!t.ft || urlaub.has(t.k) || picked[i];
+    }
+
+    let best = null;
+    let i = 0;
+    while (i < n) {
+      if (frei[i]) { i++; continue; }
+      const s = i;
+      while (i < n && !frei[i]) i++;
+      const e = i - 1;
+      const len = e - s + 1;
+      if (len > rest || len > 10) continue;
+
+      let left = 0;
+      for (let l = s - 1; l >= 0 && frei[l]; l--) left++;
+      let right = 0;
+      for (let r = e + 1; r < n && frei[r]; r++) right++;
+
+      const total = left + len + right;
+      const ratio = total / len;
+      if (ratio < 2) continue;
+      if (!best || ratio > best.ratio || (ratio === best.ratio && len < best.len)) {
+        best = { s, e, len, total, ratio };
+      }
+    }
+
+    if (!best) break;
+
+    const keys = [];
+    let ferienTage = 0;
+    for (let j = best.s; j <= best.e; j++) {
+      picked[j] = true;
+      keys.push(tagesliste[j].k);
+      if (tagesliste[j].fe.length) ferienTage++;
+    }
+    picks.push({
+      von: tagesliste[best.s].k,
+      bis: tagesliste[best.e].k,
+      len: best.len,
+      total: best.total,
+      ferienTage,
+      keys,
+    });
+    rest -= best.len;
+  }
+  return picks;
+}
+
+/* ---------- Rendering ---------- */
+
+function renderHinweis(data, tagesliste) {
+  const meldungen = [];
+  if (data.fehler) {
+    meldungen.push(`Die Ferien-Datei für ${zustand.jahr} konnte nicht geladen werden. Die Seite muss über http(s) laufen, z. B. auf GitHub Pages, nicht als lokale Datei.`);
+  }
+  if (data.hinweis) meldungen.push(data.hinweis);
+  const hatFerien = data.ferien && (data.ferien[zustand.land] || []).length > 0;
+  if (zustand.ferien && !data.fehler && !hatFerien && Object.keys(data.ferien || {}).length > 0) {
+    meldungen.push(`Für ${landName(zustand.land)} sind für ${zustand.jahr} keine Ferientermine hinterlegt. Angezeigt werden nur Feiertage.`);
+  }
+  const el = $('hinweis');
+  el.hidden = meldungen.length === 0;
+  el.textContent = meldungen.join(' ');
+}
+
+function renderZaehler(tagesliste, urlaub) {
+  const n = urlaub.size;
+  const rest = zustand.tage - n;
+  const block = laengsterBlock(tagesliste, urlaub);
+  $('zaehler').innerHTML =
+    `Verplant: ${n} von ${zustand.tage} Urlaubstagen · ` +
+    (rest < 0
+      ? `<span class="warn">${-rest} Tag(e) zu viel</span>`
+      : `Verbleibend: ${rest}`) +
+    `<small>Längster zusammenhängender freier Block: ${block} Tage (Wochenende, Feiertage und Urlaub)</small>`;
+}
+
+function renderKalender(tagesliste, urlaub, vorschlagKeys) {
+  const root = $('kalender');
+  root.innerHTML = '';
+
+  for (let m = 0; m < 12; m++) {
+    const tageImMonat = tagesliste.filter(t => t.d.getUTCMonth() === m);
+    const monat = document.createElement('div');
+    monat.className = 'monat';
+
+    const titel = document.createElement('h3');
+    titel.textContent = `${MONATE[m]} ${zustand.jahr}`;
+    monat.appendChild(titel);
+
+    const kopf = document.createElement('div');
+    kopf.className = 'wochentage';
+    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(w => {
+      const s = document.createElement('span');
+      s.textContent = w;
+      kopf.appendChild(s);
+    });
+    monat.appendChild(kopf);
+
+    const raster = document.createElement('div');
+    raster.className = 'tage';
+    const offset = (tageImMonat[0].d.getUTCDay() + 6) % 7;
+    for (let i = 0; i < offset; i++) {
+      const leer = document.createElement('span');
+      leer.className = 'tag leer';
+      raster.appendChild(leer);
+    }
+
+    tageImMonat.forEach(t => {
+      const istUrlaub = urlaub.has(t.k);
+      const klickbar = !t.we && !t.ft;
+      const klassen = [];
+      if (t.ft) klassen.push('ft');
+      else if (t.we) klassen.push('we');
+      if (zustand.ferien && t.fe.length && !t.ft) klassen.push('fe');
+      if (vorschlagKeys.has(t.k) && !istUrlaub) klassen.push('vs');
+      if (istUrlaub) klassen.push('ur');
+      if (klickbar) klassen.push('klickbar');
+
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tag';
+      b.classList.add(...klassen);
+      b.dataset.k = t.k;
+      b.textContent = t.d.getUTCDate();
+
+      const info = [t.ft, ...(zustand.ferien ? t.fe : [])].filter(Boolean);
+      if (istUrlaub) info.push('Urlaub');
+      b.title = [datumDE(t.d), ...info].join(' · ');
+
+      if (klickbar) b.setAttribute('aria-pressed', String(istUrlaub));
+      raster.appendChild(b);
+    });
+
+    monat.appendChild(raster);
+    root.appendChild(monat);
+  }
+}
+
+function renderListe(tagesliste, data) {
+  const zeilen = [];
+  tagesliste.filter(t => t.ft).forEach(t => zeilen.push({ von: t.d, bis: t.d, art: t.ft, typ: 'Feiertag' }));
+  if (zustand.ferien) {
+    ferienZeilen(zustand.jahr, data.ferien && data.ferien[zustand.land])
+      .forEach(z => zeilen.push({ von: z.von, bis: z.bis, art: z.art, typ: 'Ferien' }));
+  }
+  zeilen.sort((a, b) => a.von - b.von);
+
+  const box = $('liste');
+  box.innerHTML = '';
+  if (!zeilen.length) {
+    box.innerHTML = '<p>Keine Einträge.</p>';
+    return;
+  }
+
+  const tabelle = document.createElement('table');
+  tabelle.innerHTML = '<thead><tr><th>Zeitraum</th><th>Art</th><th>Bezeichnung</th></tr></thead>';
+  const body = document.createElement('tbody');
+  zeilen.forEach(z => {
+    const tr = document.createElement('tr');
+    const zeitraum = z.von.getTime() === z.bis.getTime()
+      ? datumDE(z.von)
+      : `${datumDE(z.von, false)} – ${datumDE(z.bis, false)}`;
+    const td1 = document.createElement('td'); td1.textContent = zeitraum;
+    const td2 = document.createElement('td'); td2.textContent = z.typ;
+    td2.className = z.typ === 'Feiertag' ? 'typ-ft' : 'typ-fe';
+    const td3 = document.createElement('td'); td3.textContent = z.art;
+    tr.append(td1, td2, td3);
+    body.appendChild(tr);
+  });
+  tabelle.appendChild(body);
+  box.appendChild(tabelle);
+}
+
+function renderVorschlagBox() {
+  const box = $('vorschlag');
+  box.innerHTML = '';
+  if (!vorschlag.length) {
+    if (vorschlagMeldung) {
+      const p = document.createElement('p');
+      p.className = 'leer';
+      p.textContent = vorschlagMeldung;
+      box.appendChild(p);
+    }
+    return;
+  }
+
+  const wrap = document.createElement('div');
+  wrap.className = 'vorschlag';
+  const summe = vorschlag.reduce((s, p) => s + p.len, 0);
+  const frei = vorschlag.reduce((s, p) => s + p.total, 0);
+  const titel = document.createElement('strong');
+  titel.textContent = `Vorschlag: ${summe} Urlaubstage, ${frei} freie Tage in den betroffenen Blöcken`;
+  wrap.appendChild(titel);
+
+  const ol = document.createElement('ol');
+  vorschlag.forEach(p => {
+    const li = document.createElement('li');
+    const von = ausSchluessel(p.von), bis = ausSchluessel(p.bis);
+    const zeitraum = p.von === p.bis ? kurzDE(von) : `${kurzDE(von)} – ${kurzDE(bis)}`;
+    let text = `${zeitraum}: ${p.len} Urlaubstag${p.len === 1 ? '' : 'e'} → ${p.total} freie Tage am Stück`;
+    if (p.ferienTage > 0) text += ` · ${p.ferienTage} Tag(e) in Schulferien`;
+    li.textContent = text;
+    ol.appendChild(li);
+  });
+  wrap.appendChild(ol);
+
+  const aktionen = document.createElement('div');
+  aktionen.className = 'aktionen';
+  aktionen.style.marginTop = '0.75rem';
+  const uebernehmen = document.createElement('button');
+  uebernehmen.type = 'button';
+  uebernehmen.textContent = 'Vorschlag übernehmen';
+  uebernehmen.addEventListener('click', uebernehmeVorschlag);
+  const verwerfen = document.createElement('button');
+  verwerfen.type = 'button';
+  verwerfen.className = 'sekundaer';
+  verwerfen.textContent = 'Verwerfen';
+  verwerfen.addEventListener('click', () => {
+    vorschlag = [];
+    vorschlagMeldung = '';
+    aktualisiere();
+  });
+  aktionen.append(uebernehmen, verwerfen);
+  wrap.appendChild(aktionen);
+  box.appendChild(wrap);
+}
+
+/* ---------- Aktionen ---------- */
+
+function uebernehmeVorschlag() {
+  const liste = new Set(zustand.urlaub[zustand.jahr] || []);
+  vorschlag.forEach(p => p.keys.forEach(k => liste.add(k)));
+  zustand.urlaub[zustand.jahr] = [...liste];
+  vorschlag = [];
+  vorschlagMeldung = '';
+  aktualisiere();
+}
+
+function download(name, inhalt, typ) {
+  const url = URL.createObjectURL(new Blob([inhalt], { type: typ }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportCSV() {
+  if (!letzteAnsicht) return;
+  const { tagesliste, urlaub } = letzteAnsicht;
+  const zeilen = [['Datum', 'Wochentag', 'Typ', 'Bezeichnung', 'Urlaub']];
+  tagesliste.forEach(t => {
+    const typ = t.ft ? 'Feiertag' : t.we ? 'Wochenende' : t.fe.length ? 'Ferien' : 'Werktag';
+    const bezeichnung = [t.ft, ...t.fe].filter(Boolean).join(', ');
+    zeilen.push([datumDE(t.d, false), WOCHENTAGE[t.d.getUTCDay()], typ, bezeichnung, urlaub.has(t.k) ? 'ja' : 'nein']);
+  });
+  const inhalt = '\uFEFF' + zeilen
+    .map(z => z.map(f => `"${String(f).replace(/"/g, '""')}"`).join(';'))
+    .join('\r\n');
+  download(`urlaubsplan-${zustand.jahr}-${zustand.land}.csv`, inhalt, 'text/csv;charset=utf-8');
+}
+
+function exportICS() {
+  if (!letzteAnsicht) return;
+  const { tagesliste, urlaub } = letzteAnsicht;
+  const stempel = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const zeilen = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Urlaubsplaner//DE', 'CALSCALE:GREGORIAN'];
+  tagesliste.filter(t => urlaub.has(t.k)).forEach(t => {
+    const start = t.k.replace(/-/g, '');
+    const ende = schluessel(plusTage(t.d, 1)).replace(/-/g, '');
+    zeilen.push(
+      'BEGIN:VEVENT',
+      `UID:urlaub-${start}@urlaubsplaner`,
+      `DTSTAMP:${stempel}`,
+      `DTSTART;VALUE=DATE:${start}`,
+      `DTEND;VALUE=DATE:${ende}`,
+      'SUMMARY:Urlaub',
+      'TRANSP:TRANSPARENT',
+      'END:VEVENT'
+    );
+  });
+  zeilen.push('END:VCALENDAR');
+  download(`urlaub-${zustand.jahr}-${zustand.land}.ics`, zeilen.join('\r\n'), 'text/calendar;charset=utf-8');
+}
+
+function speichern() {
+  try {
+    localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify({
+      jahr: zustand.jahr, land: zustand.land, tage: zustand.tage,
+      ferien: zustand.ferien, urlaub: zustand.urlaub,
+    }));
+  } catch (e) { /* Speicher nicht verfügbar: App funktioniert trotzdem */ }
+}
+
+function laden() {
+  try {
+    const roh = localStorage.getItem(SPEICHER_SCHLUESSEL);
+    if (!roh) return;
+    const d = JSON.parse(roh);
+    if ([2027, 2028].includes(d.jahr)) zustand.jahr = d.jahr;
+    if (LAENDER.some(l => l.code === d.land)) zustand.land = d.land;
+    if (Number.isInteger(d.tage) && d.tage >= 0 && d.tage <= 365) zustand.tage = d.tage;
+    if (typeof d.ferien === 'boolean') zustand.ferien = d.ferien;
+    if (d.urlaub && typeof d.urlaub === 'object') zustand.urlaub = d.urlaub;
+  } catch (e) { /* ungültiger Speicherinhalt wird ignoriert */ }
+}
+
+function formularAusZustand() {
+  $('jahr').value = String(zustand.jahr);
+  $('tage').value = String(zustand.tage);
+  $('land').value = zustand.land;
+  $('ferien').checked = zustand.ferien;
+}
+
+async function aktualisiere() {
+  const data = await ladeDaten(zustand.jahr);
+  const tagesliste = baueTagesliste(zustand.jahr, zustand.land, data);
+  const urlaub = urlaubsSet(tagesliste);
+  letzteAnsicht = { tagesliste, urlaub, data };
+  const vorschlagKeys = new Set(vorschlag.flatMap(p => p.keys));
+
+  renderHinweis(data, tagesliste);
+  renderZaehler(tagesliste, urlaub);
+  renderKalender(tagesliste, urlaub, vorschlagKeys);
+  renderVorschlagBox();
+  renderListe(tagesliste, data);
+  $('quelle').textContent = data.quelle
+    ? `Quelle Ferien: ${data.quelle}`
+    : 'Quelle Ferien: keine verifizierte Quelle für dieses Jahr.';
+  speichern();
+}
+
+function setzeVorschlagZurueck() {
+  vorschlag = [];
+  vorschlagMeldung = '';
+}
+
+function init() {
+  const auswahl = $('land');
+  LAENDER.forEach(l => {
+    const o = document.createElement('option');
+    o.value = l.code;
+    o.textContent = l.name;
+    auswahl.appendChild(o);
+  });
+
+  laden();
+  formularAusZustand();
+
+  $('jahr').addEventListener('change', e => {
+    zustand.jahr = Number(e.target.value);
+    setzeVorschlagZurueck();
+    aktualisiere();
+  });
+  $('tage').addEventListener('input', e => {
+    zustand.tage = Math.min(365, Math.max(0, Math.floor(Number(e.target.value) || 0)));
+    setzeVorschlagZurueck();
+    aktualisiere();
+  });
+  $('land').addEventListener('change', e => {
+    zustand.land = e.target.value;
+    setzeVorschlagZurueck();
+    aktualisiere();
+  });
+  $('ferien').addEventListener('change', e => {
+    zustand.ferien = e.target.checked;
+    aktualisiere();
+  });
+
+  $('kalender').addEventListener('click', e => {
+    const feld = e.target.closest('button.klickbar');
+    if (!feld) return;
+    const k = feld.dataset.k;
+    const liste = new Set(zustand.urlaub[zustand.jahr] || []);
+    if (liste.has(k)) liste.delete(k); else liste.add(k);
+    zustand.urlaub[zustand.jahr] = [...liste];
+    setzeVorschlagZurueck();
+    aktualisiere();
+  });
+
+  $('vorschlag-button').addEventListener('click', () => {
+    if (!letzteAnsicht) return;
+    const budget = zustand.tage - letzteAnsicht.urlaub.size;
+    if (budget <= 0) {
+      vorschlag = [];
+      vorschlagMeldung = 'Keine Urlaubstage mehr übrig.';
+    } else {
+      vorschlag = berechneVorschlag(letzteAnsicht.tagesliste, letzteAnsicht.urlaub, budget);
+      vorschlagMeldung = vorschlag.length ? '' : 'Keine sinnvollen Blöcke mit mindestens doppelt so vielen freien Tagen gefunden.';
+    }
+    aktualisiere();
+  });
+
+  $('zuruecksetzen').addEventListener('click', () => {
+    zustand.urlaub[zustand.jahr] = [];
+    setzeVorschlagZurueck();
+    aktualisiere();
+  });
+
+  $('csv-button').addEventListener('click', exportCSV);
+  $('ics-button').addEventListener('click', exportICS);
+
+  aktualisiere();
+}
+
+if (typeof document !== 'undefined') {
+  init();
+}
+
+// Für Tests in Node
+if (typeof module !== 'undefined') {
+  module.exports = { osterSonntag, feiertageFuer, ferienFuer, baueTagesliste, berechneVorschlag };
+}

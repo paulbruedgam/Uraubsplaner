@@ -18,8 +18,8 @@ Live: https://paulbruedgam.github.io/Uraubsplaner/
 
 | Datei | Inhalt | Stand |
 |---|---|---|
-| `data/ferien-2027.json` | Schulferien aus dem KMK-Ferienkalender 2026/2027 | KMK, Stand 09.10.2025 |
-| `data/ferien-2028.json` | leer, noch keine verifizierte Quelle | – |
+| `docs/data/ferien-2027.json` | Schulferien aus dem KMK-Ferienkalender 2026/2027 | KMK, Stand 09.10.2025 |
+| `docs/data/ferien-2028.json` | leer, noch keine verifizierte Quelle | – |
 
 Bekannte Lücken:
 - Herbstferien 2027 und Weihnachtsferien 2027/2028 fehlen, weil sie im KMK-Kalender 2026/2027 nicht enthalten sind.
@@ -32,7 +32,7 @@ Ferien-Daten werden von Hand aus der jeweiligen KMK-Tabelle übernommen. Vor ein
 Die Ferien-Daten werden per `fetch` geladen, die Seite muss daher über einen Webserver laufen, z. B.:
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory docs
 ```
 
 Danach `http://localhost:8000` öffnen.
@@ -40,8 +40,10 @@ Danach `http://localhost:8000` öffnen.
 ## Struktur
 
 ```
-index.html          Oberfläche
-css/style.css       Styles
-js/app.js           Logik (Feiertage, Ferien, Vorschlag, Export)
-data/               Schulferien je Jahr
+docs/               Ausgeliefert über GitHub Pages (Quelle: Branch main, Ordner /docs)
+docs/index.html     Oberfläche
+docs/css/style.css  Styles
+docs/js/app.js      Logik (Feiertage, Ferien, Vorschlag, Export)
+docs/data/          Schulferien je Jahr
+README.md           Dokumentation
 ```

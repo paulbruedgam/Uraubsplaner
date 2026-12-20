@@ -3,18 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Urlaubsplaner</title>
+  <title>Urlaubsplaner · Paul Brüdgam</title>
+  <meta name="description" content="Jahresurlaub planen mit Feiertagen, Schulferien und Brückentagen.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='16' fill='%230F1E33'/%3E%3Ctext x='48' y='62' font-family='monospace' font-size='40' fill='%23F7F5F0' text-anchor='middle'%3Epb%3C/text%3E%3Crect x='70' y='48' width='10' height='22' fill='%23FF7A1A'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="kopf">
-    <h1>Urlaubsplaner</h1>
-    <p>Jahresurlaub planen mit Feiertagen und Schulferien.</p>
+  <header class="buehne pb-stage">
+    <div class="buehne-inhalt">
+      <div class="marke">
+        <span class="monogramm" aria-hidden="true">pb<span class="cursor"></span></span>
+        <span class="marke-name">Paul Brüdgam</span>
+      </div>
+      <p class="label">Planung · Jahresurlaub</p>
+      <h1>Urlaubsplaner</h1>
+      <p class="lead">Feiertage, Schulferien und Brückentage auf einen Blick. Vorschläge mit höchstens 21 freien Tagen am Stück.</p>
+    </div>
   </header>
 
   <main>
     <section class="karte" aria-labelledby="eingabe-titel">
-      <h2 id="eingabe-titel">Eingaben</h2>
+      <p class="label">Eingaben</p>
+      <h2 id="eingabe-titel">Jahr und Urlaubsanspruch</h2>
       <form id="formular" class="eingaben">
         <label>Jahr
           <select id="jahr">
@@ -37,20 +47,22 @@
     </section>
 
     <section class="karte">
+      <p class="label">Bilanz</p>
       <div id="zaehler" class="zaehler"></div>
       <div class="aktionen">
         <button type="button" id="vorschlag-button">Vorschlag berechnen</button>
         <button type="button" id="zuruecksetzen" class="sekundaer">Urlaub zurücksetzen</button>
-        <button type="button" id="csv-button" class="sekundaer">CSV exportieren</button>
-        <button type="button" id="ics-button" class="sekundaer">ICS exportieren</button>
+        <button type="button" id="csv-button" class="sekundaer">CSV</button>
+        <button type="button" id="ics-button" class="sekundaer">ICS</button>
       </div>
       <div id="vorschlag"></div>
     </section>
 
     <section class="karte">
-      <h2>Kalender</h2>
+      <p class="label">Kalender</p>
+      <h2>Ein Blick auf das Jahr</h2>
       <ul class="legende">
-        <li><span class="markierung markierung-ur"></span>Urlaub (Klick zum Umschalten)</li>
+        <li><span class="markierung markierung-ur"></span>Urlaub</li>
         <li><span class="markierung markierung-ft"></span>Feiertag</li>
         <li><span class="markierung markierung-fe"></span>Schulferien</li>
         <li><span class="markierung markierung-we"></span>Wochenende</li>
@@ -60,6 +72,7 @@
     </section>
 
     <section class="karte">
+      <p class="label">Liste</p>
       <h2>Feiertage und Ferien</h2>
       <div id="liste" class="tabelle-wrap"></div>
     </section>
@@ -68,6 +81,7 @@
   <footer class="fuss">
     <p id="quelle"></p>
     <p>Berücksichtigt sind bundesweite und landesspezifische Feiertage. Regional begrenzte Feiertage (z. B. Fronleichnam in Teilen Sachsens und Thüringens) sind nicht enthalten. Vorschläge sind eine Heuristik und ersetzen keine Abstimmung mit dem Arbeitgeber.</p>
+    <p><a href="https://bruedgam.eu">bruedgam.eu</a></p>
   </footer>
 
   <script src="js/app.js"></script>

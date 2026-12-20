@@ -10,7 +10,7 @@ Live: https://paulbruedgam.github.io/Uraubsplaner/
 - Feiertage werden berechnet (Ostern nach Gauß, bewegliche Feiertage, landesspezifische Feiertage)
 - Schulferien aus `data/ferien-JAHR.json`
 - Klick auf einen Werktag setzt oder entfernt Urlaub
-- Vorschlag für Urlaubsblöcke (Heuristik: Verhältnis freie Tage am Stück zu Urlaubstagen)
+- Vorschlag für Urlaubsblöcke: höchstens 21 zusammenhängende freie Tage, Brückentage werden bevorzugt, bei aktivierten Schulferien zählen Ferientage zusätzlich
 - Export als CSV (alle Tage des Jahres) und ICS (nur Urlaubstage)
 - Eingaben und Urlaub werden im Browser gespeichert (`localStorage`)
 
@@ -46,5 +46,6 @@ public/css/style.css  Styles
 public/js/app.js      Logik (Feiertage, Ferien, Vorschlag, Export)
 public/data/          Schulferien je Jahr
 README.md           Dokumentation
+public/fonts/       IBM Plex Sans und Mono (SIL Open Font License)
 .github/workflows/  Deployment nach GitHub Pages
 ```

@@ -183,9 +183,15 @@ function laengsterBlock(tagesliste, urlaub) {
 /* ---------- Vorschlag: Urlaubsblöcke mit vielen freien Tagen am Stück ---------- */
 
 // Heuristik: Werktage ohne Feiertag/Urlaub bilden Läufe zwischen freien Tagen.
-// Ein Lauf wird gewählt, wenn das Verhältnis (freie Tage am Stück / Urlaubstage) >= 2 ist.
-// Ergebnis wird nach jeder Auswahl neu berechnet, weil sich Blöcke verbinden.
-function berechneVorschlag(tagesliste, urlaub, budget) {
+// Regeln:
+// - Ein Lauf wird nur gewählt, wenn der entstehende freie Block höchstens MAX_FREI_BLOCK Tage hat.
+// - Verhältnis (freie Tage am Stück / Urlaubstage) muss mindestens 2 sein.
+// - Brückentage (ein einzelner Werktag zwischen freien Tagen) werden bevorzugt.
+// - Bei aktivierten Schulferien zählen Ferientage in der Bewertung zusätzlich.
+// Nach jeder Auswahl wird neu berechnet, weil sich Blöcke verbinden.
+const MAX_FREI_BLOCK = 21;
+
+function berechneVorschlag(tagesliste, urlaub, budget, ferienAn = false) {
   const n = tagesliste.length;
   const picked = new Array(n).fill(false);
   const frei = new Array(n).fill(false);
@@ -206,7 +212,7 @@ function berechneVorschlag(tagesliste, urlaub, budget) {
       while (i < n && !frei[i]) i++;
       const e = i - 1;
       const len = e - s + 1;
-      if (len > rest || len > 10) continue;
+      if (len > rest || len > 15) continue;
 
       let left = 0;
       for (let l = s - 1; l >= 0 && frei[l]; l--) left++;
@@ -214,28 +220,34 @@ function berechneVorschlag(tagesliste, urlaub, budget) {
       for (let r = e + 1; r < n && frei[r]; r++) right++;
 
       const total = left + len + right;
+      if (total > MAX_FREI_BLOCK) continue;
       const ratio = total / len;
       if (ratio < 2) continue;
-      if (!best || ratio > best.ratio || (ratio === best.ratio && len < best.len)) {
-        best = { s, e, len, total, ratio };
+
+      let ferienTage = 0;
+      for (let j = s; j <= e; j++) if (tagesliste[j].fe.length) ferienTage++;
+      const ferienAnteil = ferienAn ? ferienTage / len : 0;
+      const bruecke = len === 1 ? 1 : 0;
+      const score = ratio + ferienAnteil + bruecke;
+
+      if (!best || score > best.score || (score === best.score && len < best.len)) {
+        best = { s, e, len, total, score, ferienTage };
       }
     }
 
     if (!best) break;
 
     const keys = [];
-    let ferienTage = 0;
     for (let j = best.s; j <= best.e; j++) {
       picked[j] = true;
       keys.push(tagesliste[j].k);
-      if (tagesliste[j].fe.length) ferienTage++;
     }
     picks.push({
       von: tagesliste[best.s].k,
       bis: tagesliste[best.e].k,
       len: best.len,
       total: best.total,
-      ferienTage,
+      ferienTage: best.ferienTage,
       keys,
     });
     rest -= best.len;
@@ -585,8 +597,8 @@ function init() {
       vorschlag = [];
       vorschlagMeldung = 'Keine Urlaubstage mehr übrig.';
     } else {
-      vorschlag = berechneVorschlag(letzteAnsicht.tagesliste, letzteAnsicht.urlaub, budget);
-      vorschlagMeldung = vorschlag.length ? '' : 'Keine sinnvollen Blöcke mit mindestens doppelt so vielen freien Tagen gefunden.';
+      vorschlag = berechneVorschlag(letzteAnsicht.tagesliste, letzteAnsicht.urlaub, budget, zustand.ferien);
+      vorschlagMeldung = vorschlag.length ? '' : 'Keine sinnvollen Blöcke gefunden (mindestens doppelt so viele freie Tage wie Urlaubstage, höchstens 21 Tage am Stück).';
     }
     aktualisiere();
   });

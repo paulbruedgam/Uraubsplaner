@@ -182,14 +182,18 @@ function laengsterBlock(tagesliste, urlaub) {
 
 /* ---------- Vorschlag: Urlaubsblöcke mit vielen freien Tagen am Stück ---------- */
 
-// Heuristik: Werktage ohne Feiertag/Urlaub bilden Läufe zwischen freien Tagen.
-// Regeln:
+// Heuristik für Urlaubsvorschläge.
+// - Werktage ohne Feiertag/Urlaub bilden Läufe zwischen freien Tagen.
 // - Ein Lauf wird nur gewählt, wenn der entstehende freie Block höchstens MAX_FREI_BLOCK Tage hat.
-// - Verhältnis (freie Tage am Stück / Urlaubstage) muss mindestens 2 sein.
-// - Brückentage (ein einzelner Werktag zwischen freien Tagen) werden bevorzugt.
-// - Bei aktivierten Schulferien zählen Ferientage in der Bewertung zusätzlich.
-// Nach jeder Auswahl wird neu berechnet, weil sich Blöcke verbinden.
+// - Mindestens doppelt so viele freie Tage wie Urlaubstage (Verhältnis >= 2).
+// - Mit Schulferien: Blöcke mit Ferientagen werden zuerst gewählt.
+// - Ohne Schulferien: Brückentage (einzelner Werktag) werden zuerst gewählt.
+// - Blöcke werden über das Jahr verteilt: Blöcke, die näher als MIN_ABSTAND_TAGE an einem
+//   bereits gewählten Block liegen, werden ausgeschlossen; unter ABSTAND_TAGE werden sie abgewertet.
+// - Am Ende wird die Anzahl freier Tage je Block mit dem endgültigen Stand neu berechnet.
 const MAX_FREI_BLOCK = 21;
+const MIN_ABSTAND_TAGE = 7;
+const ABSTAND_TAGE = 21;
 
 function berechneVorschlag(tagesliste, urlaub, budget, ferienAn = false) {
   const n = tagesliste.length;
@@ -198,11 +202,34 @@ function berechneVorschlag(tagesliste, urlaub, budget, ferienAn = false) {
   const picks = [];
   let rest = budget;
 
+  const istFrei = i => {
+    const t = tagesliste[i];
+    return t.we || !!t.ft || urlaub.has(t.k) || picked[i];
+  };
+
+  // Blöcke um einen Lauf herum (Index-Bereich der freien Tage vor und nach dem Lauf)
+  const nachbarn = (s, e) => {
+    let left = 0;
+    for (let l = s - 1; l >= 0 && frei[l]; l--) left++;
+    let right = 0;
+    for (let r = e + 1; r < n && frei[r]; r++) right++;
+    return { left, right };
+  };
+
+  // Abstand (in Tagen) zu bereits gewählten Blöcken
+  const abstandZuPicks = s => {
+    let naechster = Infinity;
+    picks.forEach(p => {
+      const a = ausSchluessel(p.von), b = ausSchluessel(p.bis);
+      const d = tagesliste[s].d;
+      const dist = d < a ? (a - d) / 86400000 : d > b ? (d - b) / 86400000 : 0;
+      if (dist < naechster) naechster = dist;
+    });
+    return naechster;
+  };
+
   while (rest > 0) {
-    for (let i = 0; i < n; i++) {
-      const t = tagesliste[i];
-      frei[i] = t.we || !!t.ft || urlaub.has(t.k) || picked[i];
-    }
+    for (let i = 0; i < n; i++) frei[i] = istFrei(i);
 
     let best = null;
     let i = 0;
@@ -214,24 +241,28 @@ function berechneVorschlag(tagesliste, urlaub, budget, ferienAn = false) {
       const len = e - s + 1;
       if (len > rest || len > 15) continue;
 
-      let left = 0;
-      for (let l = s - 1; l >= 0 && frei[l]; l--) left++;
-      let right = 0;
-      for (let r = e + 1; r < n && frei[r]; r++) right++;
-
+      const { left, right } = nachbarn(s, e);
       const total = left + len + right;
       if (total > MAX_FREI_BLOCK) continue;
       const ratio = total / len;
-      if (ratio < 2) continue;
 
       let ferienTage = 0;
       for (let j = s; j <= e; j++) if (tagesliste[j].fe.length) ferienTage++;
+      // Mit Ferien darf der Faktor niedriger sein, damit ganze Ferienwochen vorgeschlagen werden
+      const mindestFaktor = ferienAn && ferienTage > 0 ? 1.5 : 2;
+      if (ratio < mindestFaktor) continue;
       const ferienAnteil = ferienAn ? ferienTage / len : 0;
       const bruecke = len === 1 ? 1 : 0;
-      const score = ratio + ferienAnteil + bruecke;
+      const abstand = picks.length ? abstandZuPicks(s) : Infinity;
+      if (abstand < MIN_ABSTAND_TAGE) continue;
+      const abzug = abstand < ABSTAND_TAGE ? 1 : 0;
+
+      const score = ferienAn
+        ? 3 * ferienAnteil + 0.5 * bruecke + Math.min(ratio, 5) / 5 - abzug
+        : 2 * bruecke + Math.min(ratio, 5) / 5 - abzug;
 
       if (!best || score > best.score || (score === best.score && len < best.len)) {
-        best = { s, e, len, total, score, ferienTage };
+        best = { s, e, len, score, ferienTage };
       }
     }
 
@@ -246,13 +277,25 @@ function berechneVorschlag(tagesliste, urlaub, budget, ferienAn = false) {
       von: tagesliste[best.s].k,
       bis: tagesliste[best.e].k,
       len: best.len,
-      total: best.total,
+      total: 0,
       ferienTage: best.ferienTage,
       keys,
     });
     rest -= best.len;
   }
-  return picks;
+
+  // Endgültige Anzahl freier Tage je Block, bezogen auf den fertigen Stand
+  for (let i = 0; i < n; i++) frei[i] = istFrei(i);
+  picks.forEach(p => {
+    const s = tagesliste.findIndex(t => t.k === p.von);
+    const e = tagesliste.findIndex(t => t.k === p.bis);
+    let a = s, b = e;
+    while (a - 1 >= 0 && frei[a - 1]) a--;
+    while (b + 1 < n && frei[b + 1]) b++;
+    p.total = b - a + 1;
+  });
+
+  return picks.sort((x, y) => (x.von < y.von ? -1 : 1));
 }
 
 /* ---------- Rendering ---------- */

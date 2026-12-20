@@ -30,7 +30,18 @@ const SPEICHER_SCHLUESSEL = 'urlaubsplaner.v1';
 const JAHR_START = new Date().getUTCFullYear();
 const JAHR_ENDE = JAHR_START + 9;
 
-const zustand = { jahr: JAHR_START, land: 'BW', tage: 25, ferien: true, urlaub: {} };
+// Mehrarbeit: Stunden werden mit 8 Arbeitsstunden pro Tag umgerechnet, abgerundet.
+const STUNDEN_PRO_TAG = 8;
+
+function mehrarbeitTage(stunden) {
+  return Math.floor((stunden || 0) / STUNDEN_PRO_TAG);
+}
+
+function gesamtTage() {
+  return zustand.tage + mehrarbeitTage(zustand.mehrarbeit);
+}
+
+const zustand = { jahr: JAHR_START, land: 'BW', tage: 25, mehrarbeit: 0, ferien: true, urlaub: {} };
 const datenCache = {};
 let letzteAnsicht = null;      // { tagesliste, urlaub, data }
 let vorschlag = [];            // Ergebnis der Vorschlagsberechnung
@@ -329,10 +340,13 @@ function renderHinweis(data, tagesliste) {
 
 function renderZaehler(tagesliste, urlaub) {
   const n = urlaub.size;
-  const rest = zustand.tage - n;
+  const gesamt = gesamtTage();
+  const rest = gesamt - n;
   const block = laengsterBlock(tagesliste, urlaub);
+  const mehr = mehrarbeitTage(zustand.mehrarbeit);
+  const aufschluesselung = mehr > 0 ? ` (${zustand.tage} Urlaub + ${mehr} aus Mehrarbeit)` : '';
   $('zaehler').innerHTML =
-    `Verplant: ${n} von ${zustand.tage} Urlaubstagen · ` +
+    `Verplant: ${n} von ${gesamt} Urlaubstagen${aufschluesselung} · ` +
     (rest < 0
       ? `<span class="warn">${-rest} Tag(e) zu viel</span>`
       : `Verbleibend: ${rest}`) +
@@ -553,7 +567,7 @@ function exportICS() {
 function speichern() {
   try {
     localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify({
-      jahr: zustand.jahr, land: zustand.land, tage: zustand.tage,
+      jahr: zustand.jahr, land: zustand.land, tage: zustand.tage, mehrarbeit: zustand.mehrarbeit,
       ferien: zustand.ferien, urlaub: zustand.urlaub,
     }));
   } catch (e) { /* Speicher nicht verfügbar: App funktioniert trotzdem */ }
@@ -567,6 +581,7 @@ function laden() {
     if (Number.isInteger(d.jahr) && d.jahr >= JAHR_START && d.jahr <= JAHR_ENDE) zustand.jahr = d.jahr;
     if (LAENDER.some(l => l.code === d.land)) zustand.land = d.land;
     if (Number.isInteger(d.tage) && d.tage >= 0 && d.tage <= 365) zustand.tage = d.tage;
+    if (typeof d.mehrarbeit === 'number' && d.mehrarbeit >= 0 && d.mehrarbeit <= 5000) zustand.mehrarbeit = d.mehrarbeit;
     if (typeof d.ferien === 'boolean') zustand.ferien = d.ferien;
     if (d.urlaub && typeof d.urlaub === 'object') zustand.urlaub = d.urlaub;
   } catch (e) { /* ungültiger Speicherinhalt wird ignoriert */ }
@@ -583,6 +598,7 @@ function formularAusZustand() {
   }
   jahrAuswahl.value = String(zustand.jahr);
   $('tage').value = String(zustand.tage);
+  $('mehrarbeit').value = String(zustand.mehrarbeit);
   $('land').value = zustand.land;
   $('ferien').checked = zustand.ferien;
 }
@@ -632,6 +648,11 @@ function init() {
     setzeVorschlagZurueck();
     aktualisiere();
   });
+  $('mehrarbeit').addEventListener('input', e => {
+    zustand.mehrarbeit = Math.min(5000, Math.max(0, Number(e.target.value) || 0));
+    setzeVorschlagZurueck();
+    aktualisiere();
+  });
   $('land').addEventListener('change', e => {
     zustand.land = e.target.value;
     setzeVorschlagZurueck();
@@ -655,7 +676,7 @@ function init() {
 
   $('vorschlag-button').addEventListener('click', () => {
     if (!letzteAnsicht) return;
-    const budget = zustand.tage - letzteAnsicht.urlaub.size;
+    const budget = gesamtTage() - letzteAnsicht.urlaub.size;
     if (budget <= 0) {
       vorschlag = [];
       vorschlagMeldung = 'Keine Urlaubstage mehr übrig.';
@@ -684,5 +705,5 @@ if (typeof document !== 'undefined') {
 
 // Für Tests in Node
 if (typeof module !== 'undefined') {
-  module.exports = { osterSonntag, feiertageFuer, ferienFuer, baueTagesliste, berechneVorschlag };
+  module.exports = { osterSonntag, feiertageFuer, ferienFuer, baueTagesliste, berechneVorschlag, mehrarbeitTage, gesamtTage, zustand };
 }

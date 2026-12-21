@@ -45,6 +45,24 @@ jobs:
           git push origin HEAD:${GITHUB_REF_NAME}
 
   deploy:
+    # Eigener Deploy-Job statt eines aufgerufenen Workflows: der würde den Commit des
+    # Auslösers auschecken, also ohne die gerade gepushten Daten.
     needs: update
     if: needs.update.outputs.geaendert == 'true' && github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/pages.yml
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4

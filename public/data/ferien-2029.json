@@ -293,11 +293,6 @@
     "MV": [
       {
         "art": "Weihnachtsferien",
-        "von": "2028-12-21",
-        "bis": "2029-01-02"
-      },
-      {
-        "art": "Weihnachtsferien",
         "von": "2028-12-22",
         "bis": "2029-01-02"
       },
@@ -305,11 +300,6 @@
         "art": "Winterferien",
         "von": "2029-02-05",
         "bis": "2029-02-16"
-      },
-      {
-        "art": "Winterferien",
-        "von": "2029-02-05",
-        "bis": "2029-02-10"
       },
       {
         "art": "Zusätzlicher Ferientag",
@@ -337,24 +327,9 @@
         "bis": "2029-05-22"
       },
       {
-        "art": "Zusätzlicher Ferientag",
-        "von": "2029-05-22",
-        "bis": "2029-05-22"
-      },
-      {
         "art": "Sommerferien",
         "von": "2029-06-18",
         "bis": "2029-07-28"
-      },
-      {
-        "art": "Sommerferien",
-        "von": "2029-07-16",
-        "bis": "2029-09-01"
-      },
-      {
-        "art": "Zusätzlicher Ferientag",
-        "von": "2029-10-05",
-        "bis": "2029-10-05"
       },
       {
         "art": "Herbstferien",
@@ -628,17 +603,7 @@
       {
         "art": "Sommerferien",
         "von": "2029-06-23",
-        "bis": "2029-07-27"
-      },
-      {
-        "art": "Sommerferien",
-        "von": "2029-06-23",
         "bis": "2029-08-03"
-      },
-      {
-        "art": "Herbstferien",
-        "von": "2029-09-28",
-        "bis": "2029-10-19"
       },
       {
         "art": "Herbstferien",

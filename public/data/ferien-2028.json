@@ -282,24 +282,9 @@
         "bis": "2028-02-17"
       },
       {
-        "art": "Winterferien",
-        "von": "2028-02-05",
-        "bis": "2028-02-12"
-      },
-      {
         "art": "Schulfrei",
         "von": "2028-02-18",
         "bis": "2028-02-18"
-      },
-      {
-        "art": "Zusätzlicher Ferientag",
-        "von": "2028-03-09",
-        "bis": "2028-03-09"
-      },
-      {
-        "art": "Zusätzlicher Ferientag",
-        "von": "2028-03-10",
-        "bis": "2028-03-10"
       },
       {
         "art": "Osterferien",
@@ -327,11 +312,6 @@
         "bis": "2028-10-02"
       },
       {
-        "art": "Zusätzlicher Ferientag",
-        "von": "2028-10-02",
-        "bis": "2028-10-02"
-      },
-      {
         "art": "Herbstferien",
         "von": "2028-10-23",
         "bis": "2028-10-28"
@@ -340,11 +320,6 @@
         "art": "Zusätzlicher Ferientag",
         "von": "2028-10-30",
         "bis": "2028-10-30"
-      },
-      {
-        "art": "Weihnachtsferien",
-        "von": "2028-12-21",
-        "bis": "2029-01-02"
       },
       {
         "art": "Weihnachtsferien",
@@ -574,16 +549,6 @@
         "art": "Sommerferien",
         "von": "2028-06-24",
         "bis": "2028-08-04"
-      },
-      {
-        "art": "Sommerferien",
-        "von": "2028-06-24",
-        "bis": "2028-07-28"
-      },
-      {
-        "art": "Herbstferien",
-        "von": "2028-10-09",
-        "bis": "2028-10-30"
       },
       {
         "art": "Herbstferien",

@@ -212,11 +212,6 @@
         "bis": "2030-02-15"
       },
       {
-        "art": "Winterferien",
-        "von": "2030-02-04",
-        "bis": "2030-02-09"
-      },
-      {
         "art": "Osterferien",
         "von": "2030-04-17",
         "bis": "2030-04-26"
@@ -235,11 +230,6 @@
         "art": "Sommerferien",
         "von": "2030-07-01",
         "bis": "2030-08-10"
-      },
-      {
-        "art": "Sommerferien",
-        "von": "2030-07-15",
-        "bis": "2030-08-31"
       }
     ],
     "NI": [
@@ -413,17 +403,7 @@
       {
         "art": "Sommerferien",
         "von": "2030-07-08",
-        "bis": "2030-08-10"
-      },
-      {
-        "art": "Sommerferien",
-        "von": "2030-07-08",
         "bis": "2030-08-17"
-      },
-      {
-        "art": "Herbstferien",
-        "von": "2030-10-07",
-        "bis": "2030-10-25"
       },
       {
         "art": "Herbstferien",

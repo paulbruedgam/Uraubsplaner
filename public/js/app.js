@@ -138,7 +138,7 @@ function ferienFuer(jahr, eintraege) {
       if (x.getUTCFullYear() !== jahr) continue;
       const k = schluessel(x);
       if (!karte.has(k)) karte.set(k, []);
-      karte.get(k).push(e.art);
+      if (!karte.get(k).includes(e.art)) karte.get(k).push(e.art);
     }
   });
   return karte;
@@ -152,7 +152,9 @@ function ferienZeilen(jahr, eintraege) {
       const v = ausSchluessel(e.von), b = ausSchluessel(e.bis);
       return { art: e.art, von: v < start ? start : v, bis: b > ende ? ende : b };
     })
-    .filter(z => z.von <= z.bis);
+    .filter(z => z.von <= z.bis)
+    // Exakte Duplikate nur einmal anzeigen
+    .filter((z, i, alle) => alle.findIndex(y => y.art === z.art && +y.von === +z.von && +y.bis === +z.bis) === i);
 }
 
 /* ---------- Daten laden und Jahr aufbauen ---------- */

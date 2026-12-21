@@ -28,6 +28,7 @@ Der Vorschlag ist eine Heuristik und ersetzt keine Abstimmung mit dem Arbeitgebe
 ## Ferien-Daten
 
 - Quelle: [OpenHolidays API](https://www.openholidaysapi.org) (kein Schlüssel nötig), Schulferien je Bundesland und Jahr.
+- Übernommen werden nur Termine allgemeinbildender Schulen. Einträge nur für berufsbildende Schulen (Gruppe `…-BBS`, z. B. in MV) und Ausnahmen für Teilgebiete (Tag `Exception`, z. B. Inseln und Halligen in SH) werden verworfen, exakte Duplikate entfernt.
 - Overrides: `overrides/ferien-JAHR.json`, manuell aus KMK-Tabelle und Landesseiten übernommen. Sie haben Vorrang vor der API, wenn sich Zeiträume überschneiden. Vor einer Änderung die Quelle prüfen.
 - Erzeugung: `scripts/update-ferien.mjs` schreibt `public/data/ferien-JAHR.json` für das aktuelle Jahr bis + 9.
 - Der Workflow `.github/workflows/update-ferien.yml` läuft am 1. jedes Monats und manuell. Er committet geänderte Daten auf den Branch, auf dem er läuft. Nur auf `main` folgt danach das Pages-Deployment.

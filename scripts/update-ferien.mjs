@@ -66,13 +66,29 @@ async function ladeFerien(land, jahr) {
       return null;
     }
     const daten = await antwort.json();
+    const gesehen = new Set();
     return daten
       .filter(e => (e.subdivisions || []).some(u => u.code === `DE-${land.code}`))
+      // Ausnahmen für Teilgebiete (z. B. SH: Inseln und Halligen) nicht übernehmen
+      .filter(e => !(e.tags || []).includes('Exception'))
+      // Nur allgemeinbildende Schulen: Einträge, die ausschließlich für berufsbildende
+      // Schulen gelten (Gruppe ...-BBS, z. B. DE-MV-BBS), nicht übernehmen
+      .filter(e => {
+        const gruppen = (e.groups || []).map(g => g.code || '');
+        return !(gruppen.length && gruppen.every(c => /-BBS$/.test(c)));
+      })
       .map(e => {
         const name = (e.name || []).find(n => n.language === 'DE') || (e.name || [])[0];
         return { art: name ? name.text : 'Schulferien', von: e.startDate, bis: e.endDate };
       })
       .filter(e => e.von && e.bis)
+      // Exakte Duplikate entfernen
+      .filter(e => {
+        const k = `${e.art}|${e.von}|${e.bis}`;
+        if (gesehen.has(k)) return false;
+        gesehen.add(k);
+        return true;
+      })
       .sort((a, b) => (a.von < b.von ? -1 : a.von > b.von ? 1 : 0));
   } catch (fehler) {
     warnungen.push(`OpenHolidays ${land.code} ${jahr} konnte nicht abgerufen werden: ${fehler.message}`);

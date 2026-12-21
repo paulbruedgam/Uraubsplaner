@@ -1,9 +1,9 @@
 {
-  "community": 0,
+  "api": 0,
   "jahr": 2034,
-  "quelle": "Community-Daten ferien-api-data (ICS, https://github.com/paulbrejla/ferien-api-data), Overrides aus der KMK-Tabelle, soweit vorhanden",
-  "stand": "2026-12-20",
-  "hinweis": "Für 16 von 16 Bundesländern liegen noch keine Ferientermine vor. Herbst- und Weihnachtsferien sind nicht für alle Bundesländer verfügbar (Community-Daten: 0 von 16 Bundesländern).",
+  "quelle": "OpenHolidays API (https://www.openholidaysapi.org), Overrides aus KMK-Tabelle und Landesseiten, soweit vorhanden",
+  "stand": "2026-12-21",
+  "hinweis": "Für 16 von 16 Bundesländern liegen noch keine Ferientermine vor.",
   "fehlend": [
     "BW",
     "BY",

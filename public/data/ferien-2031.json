@@ -1,9 +1,9 @@
 {
-  "community": 0,
+  "api": 1,
   "jahr": 2031,
-  "quelle": "Community-Daten ferien-api-data (ICS, https://github.com/paulbrejla/ferien-api-data), Overrides aus der KMK-Tabelle, soweit vorhanden",
-  "stand": "2026-12-20",
-  "hinweis": "Für 16 von 16 Bundesländern liegen noch keine Ferientermine vor. Herbst- und Weihnachtsferien sind nicht für alle Bundesländer verfügbar (Community-Daten: 0 von 16 Bundesländern).",
+  "quelle": "OpenHolidays API (https://www.openholidaysapi.org), Overrides aus KMK-Tabelle und Landesseiten, soweit vorhanden",
+  "stand": "2026-12-21",
+  "hinweis": "Für 15 von 16 Bundesländern liegen noch keine Ferientermine vor.",
   "fehlend": [
     "BW",
     "BY",
@@ -19,8 +19,25 @@
     "SL",
     "SN",
     "ST",
-    "SH",
     "TH"
   ],
-  "ferien": {}
+  "ferien": {
+    "SH": [
+      {
+        "art": "Weihnachtsferien",
+        "von": "2030-12-20",
+        "bis": "2031-01-06"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2031-03-28",
+        "bis": "2031-04-10"
+      },
+      {
+        "art": "Himmelfahrt",
+        "von": "2031-05-23",
+        "bis": "2031-05-23"
+      }
+    ]
+  }
 }

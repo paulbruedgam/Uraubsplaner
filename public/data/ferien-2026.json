@@ -1,26 +1,31 @@
 {
-  "community": 6,
+  "api": 16,
   "jahr": 2026,
-  "quelle": "Community-Daten ferien-api-data (ICS, https://github.com/paulbrejla/ferien-api-data), Overrides aus der KMK-Tabelle, soweit vorhanden",
-  "stand": "2026-12-20",
-  "hinweis": "Herbst- und Weihnachtsferien sind nicht für alle Bundesländer verfügbar (Community-Daten: 6 von 16 Bundesländern).",
+  "quelle": "OpenHolidays API (https://www.openholidaysapi.org), Overrides aus KMK-Tabelle und Landesseiten, soweit vorhanden",
+  "stand": "2026-12-21",
+  "hinweis": null,
   "fehlend": [],
   "ferien": {
     "BW": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-05"
+      },
+      {
         "art": "Osterferien",
         "von": "2026-03-30",
-        "bis": "2026-04-12"
+        "bis": "2026-04-11"
       },
       {
         "art": "Pfingstferien",
         "von": "2026-05-26",
-        "bis": "2026-06-06"
+        "bis": "2026-06-05"
       },
       {
         "art": "Sommerferien",
         "von": "2026-07-30",
-        "bis": "2026-09-13"
+        "bis": "2026-09-12"
       },
       {
         "art": "Herbstferien",
@@ -40,24 +45,29 @@
     ],
     "BY": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-05"
+      },
+      {
         "art": "Frühjahrsferien",
         "von": "2026-02-16",
-        "bis": "2026-02-21"
+        "bis": "2026-02-20"
       },
       {
         "art": "Osterferien",
         "von": "2026-03-30",
-        "bis": "2026-04-11"
+        "bis": "2026-04-10"
       },
       {
         "art": "Pfingstferien",
         "von": "2026-05-26",
-        "bis": "2026-06-06"
+        "bis": "2026-06-05"
       },
       {
         "art": "Sommerferien",
         "von": "2026-08-03",
-        "bis": "2026-09-15"
+        "bis": "2026-09-14"
       },
       {
         "art": "Herbstferien",
@@ -65,9 +75,9 @@
         "bis": "2026-11-06"
       },
       {
-        "art": "Herbstferien (Beweglicher Ferientag)",
+        "art": "Buß- und Bettag",
         "von": "2026-11-18",
-        "bis": "2026-11-19"
+        "bis": "2026-11-18"
       },
       {
         "art": "Weihnachtsferien",
@@ -76,6 +86,36 @@
       }
     ],
     "BE": [
+      {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-02"
+      },
+      {
+        "art": "Winterferien",
+        "von": "2026-02-02",
+        "bis": "2026-02-07"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-03-30",
+        "bis": "2026-04-10"
+      },
+      {
+        "art": "Unterrichtsfreier Tag",
+        "von": "2026-05-15",
+        "bis": "2026-05-15"
+      },
+      {
+        "art": "Pfingstferien",
+        "von": "2026-05-26",
+        "bis": "2026-05-26"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-09",
+        "bis": "2026-08-22"
+      },
       {
         "art": "Herbstferien",
         "von": "2026-10-19",
@@ -89,6 +129,36 @@
     ],
     "BB": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-02"
+      },
+      {
+        "art": "Winterferien",
+        "von": "2026-02-02",
+        "bis": "2026-02-07"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-03-30",
+        "bis": "2026-04-10"
+      },
+      {
+        "art": "Variabler Ferientag",
+        "von": "2026-05-15",
+        "bis": "2026-05-15"
+      },
+      {
+        "art": "Pfingstferien",
+        "von": "2026-05-26",
+        "bis": "2026-05-26"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-09",
+        "bis": "2026-08-22"
+      },
+      {
         "art": "Herbstferien",
         "von": "2026-10-19",
         "bis": "2026-10-30"
@@ -100,6 +170,36 @@
       }
     ],
     "HB": [
+      {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-05"
+      },
+      {
+        "art": "Halbjahresferien",
+        "von": "2026-02-02",
+        "bis": "2026-02-03"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-03-23",
+        "bis": "2026-04-07"
+      },
+      {
+        "art": "Tag nach Himmelfahrt",
+        "von": "2026-05-15",
+        "bis": "2026-05-15"
+      },
+      {
+        "art": "Pfingstferien",
+        "von": "2026-05-26",
+        "bis": "2026-05-26"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-02",
+        "bis": "2026-08-12"
+      },
       {
         "art": "Herbstferien",
         "von": "2026-10-12",
@@ -113,6 +213,31 @@
     ],
     "HH": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-17",
+        "bis": "2026-01-02"
+      },
+      {
+        "art": "Halbjahrespause",
+        "von": "2026-01-30",
+        "bis": "2026-01-30"
+      },
+      {
+        "art": "Frühjahrsferien",
+        "von": "2026-03-02",
+        "bis": "2026-03-13"
+      },
+      {
+        "art": "Pfingstferien",
+        "von": "2026-05-11",
+        "bis": "2026-05-15"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-09",
+        "bis": "2026-08-19"
+      },
+      {
         "art": "Herbstferien",
         "von": "2026-10-19",
         "bis": "2026-10-30"
@@ -124,6 +249,11 @@
       }
     ],
     "HE": [
+      {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-10"
+      },
       {
         "art": "Osterferien",
         "von": "2026-03-30",
@@ -147,9 +277,69 @@
     ],
     "MV": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-20",
+        "bis": "2026-01-03"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-03"
+      },
+      {
+        "art": "Winterferien",
+        "von": "2026-02-09",
+        "bis": "2026-02-14"
+      },
+      {
+        "art": "Winterferien",
+        "von": "2026-02-09",
+        "bis": "2026-02-20"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-03-30",
+        "bis": "2026-04-08"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-03-30",
+        "bis": "2026-04-10"
+      },
+      {
+        "art": "Zusätzlicher Ferientag",
+        "von": "2026-05-15",
+        "bis": "2026-05-15"
+      },
+      {
+        "art": "Pfingstferien",
+        "von": "2026-05-22",
+        "bis": "2026-05-26"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-13",
+        "bis": "2026-08-29"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-13",
+        "bis": "2026-08-22"
+      },
+      {
         "art": "Herbstferien",
         "von": "2026-10-15",
         "bis": "2026-10-24"
+      },
+      {
+        "art": "Zusätzlicher Ferientag",
+        "von": "2026-11-26",
+        "bis": "2026-11-26"
+      },
+      {
+        "art": "Zusätzlicher Ferientag",
+        "von": "2026-11-27",
+        "bis": "2026-11-27"
       },
       {
         "art": "Weihnachtsferien",
@@ -158,6 +348,36 @@
       }
     ],
     "NI": [
+      {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-05"
+      },
+      {
+        "art": "Halbjahresferien",
+        "von": "2026-02-02",
+        "bis": "2026-02-03"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-03-23",
+        "bis": "2026-04-07"
+      },
+      {
+        "art": "Tag nach Himmelfahrt",
+        "von": "2026-05-15",
+        "bis": "2026-05-15"
+      },
+      {
+        "art": "Pfingstferien",
+        "von": "2026-05-26",
+        "bis": "2026-05-26"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-02",
+        "bis": "2026-08-12"
+      },
       {
         "art": "Herbstferien",
         "von": "2026-10-12",
@@ -171,9 +391,14 @@
     ],
     "NW": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-06"
+      },
+      {
         "art": "Osterferien",
         "von": "2026-03-30",
-        "bis": "2026-04-10"
+        "bis": "2026-04-11"
       },
       {
         "art": "Pfingstferien",
@@ -198,6 +423,21 @@
     ],
     "RP": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-07"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-03-30",
+        "bis": "2026-04-10"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-06-29",
+        "bis": "2026-08-07"
+      },
+      {
         "art": "Herbstferien",
         "von": "2026-10-05",
         "bis": "2026-10-16"
@@ -209,6 +449,26 @@
       }
     ],
     "SL": [
+      {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-02"
+      },
+      {
+        "art": "Fastnachtsferien",
+        "von": "2026-02-16",
+        "bis": "2026-02-20"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-04-07",
+        "bis": "2026-04-17"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-06-29",
+        "bis": "2026-08-07"
+      },
       {
         "art": "Herbstferien",
         "von": "2026-10-05",
@@ -222,24 +482,29 @@
     ],
     "SN": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-02"
+      },
+      {
         "art": "Winterferien",
         "von": "2026-02-09",
-        "bis": "2026-02-22"
+        "bis": "2026-02-21"
       },
       {
         "art": "Osterferien",
         "von": "2026-04-03",
-        "bis": "2026-04-11"
+        "bis": "2026-04-10"
       },
       {
-        "art": "Osterferien (Beweglicher Ferientag)",
+        "art": "Unterrichtsfreier Tag",
         "von": "2026-05-15",
-        "bis": "2026-05-16"
+        "bis": "2026-05-15"
       },
       {
         "art": "Sommerferien",
         "von": "2026-07-04",
-        "bis": "2026-08-15"
+        "bis": "2026-08-14"
       },
       {
         "art": "Herbstferien",
@@ -254,6 +519,31 @@
     ],
     "ST": [
       {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-05"
+      },
+      {
+        "art": "Winterferien",
+        "von": "2026-01-31",
+        "bis": "2026-02-06"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-03-30",
+        "bis": "2026-04-04"
+      },
+      {
+        "art": "Pfingstferien",
+        "von": "2026-05-26",
+        "bis": "2026-05-29"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-04",
+        "bis": "2026-08-14"
+      },
+      {
         "art": "Herbstferien",
         "von": "2026-10-19",
         "bis": "2026-10-30"
@@ -266,9 +556,9 @@
     ],
     "SH": [
       {
-        "art": "Winterferien",
-        "von": "2026-02-02",
-        "bis": "2026-02-03"
+        "art": "Weihnachtsferien",
+        "von": "2025-12-19",
+        "bis": "2026-01-06"
       },
       {
         "art": "Osterferien",
@@ -276,7 +566,7 @@
         "bis": "2026-04-10"
       },
       {
-        "art": "Pfingstferien",
+        "art": "Himmelfahrt",
         "von": "2026-05-15",
         "bis": "2026-05-15"
       },
@@ -284,6 +574,11 @@
         "art": "Sommerferien",
         "von": "2026-07-04",
         "bis": "2026-08-15"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-04",
+        "bis": "2026-08-08"
       },
       {
         "art": "Herbstferien",
@@ -297,6 +592,31 @@
       }
     ],
     "TH": [
+      {
+        "art": "Weihnachtsferien",
+        "von": "2025-12-22",
+        "bis": "2026-01-03"
+      },
+      {
+        "art": "Winterferien",
+        "von": "2026-02-16",
+        "bis": "2026-02-21"
+      },
+      {
+        "art": "Osterferien",
+        "von": "2026-04-07",
+        "bis": "2026-04-17"
+      },
+      {
+        "art": "Schulfreier Tag",
+        "von": "2026-05-15",
+        "bis": "2026-05-15"
+      },
+      {
+        "art": "Sommerferien",
+        "von": "2026-07-04",
+        "bis": "2026-08-14"
+      },
       {
         "art": "Herbstferien",
         "von": "2026-10-12",

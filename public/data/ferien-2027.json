@@ -1,9 +1,9 @@
 {
-  "community": 4,
+  "api": 16,
   "jahr": 2027,
-  "quelle": "Community-Daten ferien-api-data (ICS, https://github.com/paulbrejla/ferien-api-data), Overrides aus der KMK-Tabelle, soweit vorhanden",
-  "stand": "2026-12-20",
-  "hinweis": "Herbst- und Weihnachtsferien sind nicht für alle Bundesländer verfügbar (Community-Daten: 4 von 16 Bundesländern).",
+  "quelle": "OpenHolidays API (https://www.openholidaysapi.org), Overrides aus KMK-Tabelle und Landesseiten, soweit vorhanden",
+  "stand": "2026-12-21",
+  "hinweis": null,
   "fehlend": [],
   "ferien": {
     "BW": [
@@ -68,6 +68,21 @@
         "art": "Sommer",
         "von": "2027-08-02",
         "bis": "2027-09-13"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-11-02",
+        "bis": "2027-11-05"
+      },
+      {
+        "art": "Buß- und Bettag",
+        "von": "2027-11-17",
+        "bis": "2027-11-17"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-24",
+        "bis": "2028-01-07"
       }
     ],
     "BE": [
@@ -100,6 +115,16 @@
         "art": "Sommer",
         "von": "2027-07-01",
         "bis": "2027-08-14"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-11",
+        "bis": "2027-10-23"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-22",
+        "bis": "2027-12-31"
       }
     ],
     "BB": [
@@ -119,6 +144,11 @@
         "bis": "2027-04-03"
       },
       {
+        "art": "Variabler Ferientag",
+        "von": "2027-05-07",
+        "bis": "2027-05-07"
+      },
+      {
         "art": "Himmelfahrt/Pfingsten (einzelner Tag)",
         "von": "2027-05-18",
         "bis": "2027-05-18"
@@ -127,6 +157,16 @@
         "art": "Sommer",
         "von": "2027-07-01",
         "bis": "2027-08-14"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-11",
+        "bis": "2027-10-23"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-23",
+        "bis": "2027-12-31"
       }
     ],
     "HB": [
@@ -159,6 +199,16 @@
         "art": "Sommer",
         "von": "2027-07-08",
         "bis": "2027-08-18"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-18",
+        "bis": "2027-10-30"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-23",
+        "bis": "2028-01-08"
       }
     ],
     "HH": [
@@ -186,6 +236,16 @@
         "art": "Sommer",
         "von": "2027-07-01",
         "bis": "2027-08-11"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-11",
+        "bis": "2027-10-22"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-20",
+        "bis": "2027-12-31"
       }
     ],
     "HE": [
@@ -245,6 +305,36 @@
         "art": "Sommer",
         "von": "2027-07-05",
         "bis": "2027-08-14"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-14",
+        "bis": "2027-10-23"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-16",
+        "bis": "2027-10-23"
+      },
+      {
+        "art": "Zusätzlicher Ferientag",
+        "von": "2027-11-25",
+        "bis": "2027-11-25"
+      },
+      {
+        "art": "Zusätzlicher Ferientag",
+        "von": "2027-11-26",
+        "bis": "2027-11-26"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-22",
+        "bis": "2028-01-04"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-22",
+        "bis": "2027-12-31"
       }
     ],
     "NI": [
@@ -277,6 +367,16 @@
         "art": "Sommer",
         "von": "2027-07-08",
         "bis": "2027-08-18"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-16",
+        "bis": "2027-10-30"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-23",
+        "bis": "2028-01-08"
       }
     ],
     "NW": [
@@ -302,13 +402,13 @@
       },
       {
         "art": "Herbstferien",
-        "von": "2027-10-25",
-        "bis": "2027-11-05"
+        "von": "2027-10-23",
+        "bis": "2027-11-06"
       },
       {
         "art": "Weihnachtsferien",
         "von": "2027-12-24",
-        "bis": "2028-01-07"
+        "bis": "2028-01-08"
       }
     ],
     "RP": [
@@ -326,6 +426,16 @@
         "art": "Sommer",
         "von": "2027-06-28",
         "bis": "2027-08-06"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-04",
+        "bis": "2027-10-15"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-23",
+        "bis": "2028-01-07"
       }
     ],
     "SL": [
@@ -343,6 +453,16 @@
         "art": "Sommer",
         "von": "2027-06-28",
         "bis": "2027-08-06"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-04",
+        "bis": "2027-10-15"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-20",
+        "bis": "2027-12-31"
       }
     ],
     "SN": [
@@ -412,6 +532,16 @@
         "art": "Sommer",
         "von": "2027-07-10",
         "bis": "2027-08-20"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-18",
+        "bis": "2027-10-23"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-20",
+        "bis": "2027-12-31"
       }
     ],
     "SH": [
@@ -434,6 +564,21 @@
         "art": "Sommer",
         "von": "2027-07-03",
         "bis": "2027-08-14"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-04",
+        "bis": "2027-10-23"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-11",
+        "bis": "2027-10-23"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-23",
+        "bis": "2028-01-08"
       }
     ],
     "TH": [
@@ -461,6 +606,16 @@
         "art": "Sommer",
         "von": "2027-07-10",
         "bis": "2027-08-20"
+      },
+      {
+        "art": "Herbstferien",
+        "von": "2027-10-09",
+        "bis": "2027-10-23"
+      },
+      {
+        "art": "Weihnachtsferien",
+        "von": "2027-12-23",
+        "bis": "2027-12-31"
       }
     ]
   }

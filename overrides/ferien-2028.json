@@ -1,9 +1,14 @@
 {
   "jahr": 2028,
   "quelle": "Sommerferien MV 2028 laut übereinstimmenden Ferienübersichten (kalenderpedia.de, profiling-institut.de mit Bezug auf das Bildungsministerium MV); die OpenHolidays API liefert zusätzlich eine abweichende Variante 17.07.–02.09.2028",
+  "hinweis": "Manuell festgelegt, weil die OpenHolidays API für MV zwei sich überschneidende Sommerferien liefert. Hat Vorrang vor der API.",
   "ferien": {
     "MV": [
-      { "art": "Sommerferien", "von": "2028-06-26", "bis": "2028-08-05" }
+      {
+        "art": "Sommerferien",
+        "von": "2028-06-26",
+        "bis": "2028-08-05"
+      }
     ]
   }
 }

@@ -14,11 +14,11 @@ const LAENDER = [
   { code: 'NI', name: 'Niedersachsen', extra: ['REFORMATION'] },
   { code: 'NW', name: 'Nordrhein-Westfalen', extra: ['FRONLEICHNAM', 'ALLERHEILIGEN'] },
   { code: 'RP', name: 'Rheinland-Pfalz', extra: ['FRONLEICHNAM', 'ALLERHEILIGEN'] },
-  { code: 'SL', name: 'Saarland', extra: ['FRONLEICHNAM', 'ALLERHEILIGEN'] },
+  { code: 'SL', name: 'Saarland', extra: ['FRONLEICHNAM', 'MARIA_HIMMELFAHRT', 'ALLERHEILIGEN'] },
   { code: 'SN', name: 'Sachsen', extra: ['REFORMATION', 'BUSSTAG'] },
   { code: 'ST', name: 'Sachsen-Anhalt', extra: ['HK', 'REFORMATION'] },
-  { code: 'SH', name: 'Schleswig-Holstein', extra: [] },
-  { code: 'TH', name: 'Thüringen', extra: ['REFORMATION'] },
+  { code: 'SH', name: 'Schleswig-Holstein', extra: ['REFORMATION'] },
+  { code: 'TH', name: 'Thüringen', extra: ['WELTKINDERTAG', 'REFORMATION'] },
 ];
 
 const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -115,6 +115,7 @@ function feiertageFuer(jahr, landCode) {
     FRAUENTAG: [tagUTC(jahr, 2, 8), 'Internationaler Frauentag'],
     FRONLEICHNAM: [plusTage(ostern, 60), 'Fronleichnam'],
     MARIA_HIMMELFAHRT: [tagUTC(jahr, 7, 15), 'Mariä Himmelfahrt'],
+    WELTKINDERTAG: [tagUTC(jahr, 8, 20), 'Weltkindertag'],
     ALLERHEILIGEN: [tagUTC(jahr, 10, 1), 'Allerheiligen'],
     REFORMATION: [tagUTC(jahr, 9, 31), 'Reformationstag'],
     BUSSTAG: [busstag, 'Buß- und Bettag'],

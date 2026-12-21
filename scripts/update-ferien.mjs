@@ -21,22 +21,22 @@ const API_URL = 'https://openholidaysapi.org/SchoolHolidays';
 const QUELLE_NAME = 'OpenHolidays API (https://www.openholidaysapi.org)';
 
 const LAENDER = [
-  { code: 'BW', name: 'Baden-Württemberg', datei: 'baden-württemberg' },
-  { code: 'BY', name: 'Bayern', datei: 'bayern' },
-  { code: 'BE', name: 'Berlin', datei: 'berlin' },
-  { code: 'BB', name: 'Brandenburg', datei: 'brandenburg' },
-  { code: 'HB', name: 'Bremen', datei: 'bremen' },
-  { code: 'HH', name: 'Hamburg', datei: 'hamburg' },
-  { code: 'HE', name: 'Hessen', datei: 'hessen' },
-  { code: 'MV', name: 'Mecklenburg-Vorpommern', datei: 'mecklenburg-vorpommern' },
-  { code: 'NI', name: 'Niedersachsen', datei: 'niedersachsen' },
-  { code: 'NW', name: 'Nordrhein-Westfalen', datei: 'nordrhein-westfalen' },
-  { code: 'RP', name: 'Rheinland-Pfalz', datei: 'rheinland-pfalz' },
-  { code: 'SL', name: 'Saarland', datei: 'saarland' },
-  { code: 'SN', name: 'Sachsen', datei: 'sachsen' },
-  { code: 'ST', name: 'Sachsen-Anhalt', datei: 'sachsen-anhalt' },
-  { code: 'SH', name: 'Schleswig-Holstein', datei: 'schleswig-holstein' },
-  { code: 'TH', name: 'Thüringen', datei: 'thüringen' },
+  { code: 'BW', name: 'Baden-Württemberg' },
+  { code: 'BY', name: 'Bayern' },
+  { code: 'BE', name: 'Berlin' },
+  { code: 'BB', name: 'Brandenburg' },
+  { code: 'HB', name: 'Bremen' },
+  { code: 'HH', name: 'Hamburg' },
+  { code: 'HE', name: 'Hessen' },
+  { code: 'MV', name: 'Mecklenburg-Vorpommern' },
+  { code: 'NI', name: 'Niedersachsen' },
+  { code: 'NW', name: 'Nordrhein-Westfalen' },
+  { code: 'RP', name: 'Rheinland-Pfalz' },
+  { code: 'SL', name: 'Saarland' },
+  { code: 'SN', name: 'Sachsen' },
+  { code: 'ST', name: 'Sachsen-Anhalt' },
+  { code: 'SH', name: 'Schleswig-Holstein' },
+  { code: 'TH', name: 'Thüringen' },
 ];
 
 const heute = new Date();

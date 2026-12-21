@@ -121,6 +121,18 @@ async function baueJahr(jahr) {
     const ov = overrides[land.code] || [];
 
     if (api.length) abgerufen.push(land.code);
+    // Überschneidende API-Einträge derselben Ferienart melden (z. B. regionale Varianten)
+    for (let x = 0; x < api.length; x++) {
+      for (let y = x + 1; y < api.length; y++) {
+        const p = api[x], q = api[y];
+        if (p.art === q.art && ueberschneidet(p, q) && !(p.von === q.von && p.bis === q.bis)) {
+          const geklaert = ov.some(o => ueberschneidet(o, p) && ueberschneidet(o, q));
+          if (!geklaert) {
+            warnungen.push(`${jahr} ${land.code}: „${p.art}“ doppelt in der API (${p.von}–${p.bis} und ${q.von}–${q.bis}). Bitte als Override festlegen.`);
+          }
+        }
+      }
+    }
     if (ov.length) abgleichen(jahr, land.code, ov, api);
 
     const zusammen = [

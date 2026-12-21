@@ -41,7 +41,7 @@ function gesamtTage() {
   return zustand.tage + mehrarbeitTage(zustand.mehrarbeit);
 }
 
-const zustand = { jahr: JAHR_START, land: 'BW', tage: 25, mehrarbeit: 0, ferien: true, urlaub: {} };
+const zustand = { jahr: JAHR_START, land: 'BW', tage: 25, mehrarbeit: 0, ferien: true, heiligabend: false, urlaub: {} };
 const datenCache = {};
 let letzteAnsicht = null;      // { tagesliste, urlaub, data }
 let vorschlag = [];            // Ergebnis der Vorschlagsberechnung
@@ -174,13 +174,19 @@ async function ladeDaten(jahr) {
   return datenCache[jahr];
 }
 
-function baueTagesliste(jahr, landCode, data) {
+// Optional frei ohne Urlaub: 24.12. und 31.12. werden wie Feiertage behandelt.
+function freieZusatztage(jahr) {
+  return new Map([[`${jahr}-12-24`, 'Heiligabend (frei)'], [`${jahr}-12-31`, 'Silvester (frei)']]);
+}
+
+function baueTagesliste(jahr, landCode, data, zusatzFrei = false) {
   const ft = feiertageFuer(jahr, landCode);
+  const zusatz = zusatzFrei ? freieZusatztage(jahr) : null;
   const fe = ferienFuer(jahr, data.ferien && data.ferien[landCode]);
   const liste = [];
   for (let d = tagUTC(jahr, 0, 1); d.getUTCFullYear() === jahr; d = plusTage(d, 1)) {
     const k = schluessel(d);
-    liste.push({ d, k, we: istWochenende(d), ft: ft.get(k) || null, fe: fe.get(k) || [] });
+    liste.push({ d, k, we: istWochenende(d), ft: ft.get(k) || (zusatz && zusatz.get(k)) || null, fe: fe.get(k) || [] });
   }
   return liste;
 }
@@ -560,7 +566,7 @@ function exportCSV() {
   const { tagesliste, urlaub } = letzteAnsicht;
   const zeilen = [['Datum', 'Wochentag', 'Typ', 'Bezeichnung', 'Urlaub']];
   tagesliste.forEach(t => {
-    const typ = t.ft ? 'Feiertag' : t.we ? 'Wochenende' : t.fe.length ? 'Ferien' : 'Werktag';
+    const typ = t.ft ? (/\(frei\)$/.test(t.ft) ? 'Frei ohne Urlaub' : 'Feiertag') : t.we ? 'Wochenende' : t.fe.length ? 'Ferien' : 'Werktag';
     const bezeichnung = [t.ft, ...t.fe].filter(Boolean).join(', ');
     zeilen.push([datumDE(t.d, false), WOCHENTAGE[t.d.getUTCDay()], typ, bezeichnung, urlaub.has(t.k) ? 'ja' : 'nein']);
   });
@@ -575,16 +581,18 @@ function exportICS() {
   const { tagesliste, urlaub } = letzteAnsicht;
   const stempel = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const zeilen = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Urlaubsplaner//DE', 'CALSCALE:GREGORIAN'];
-  tagesliste.filter(t => urlaub.has(t.k)).forEach(t => {
+  const ereignisse = tagesliste.filter(t => urlaub.has(t.k) || (zustand.heiligabend && t.ft && /\(frei\)$/.test(t.ft)));
+  ereignisse.forEach(t => {
     const start = t.k.replace(/-/g, '');
     const ende = schluessel(plusTage(t.d, 1)).replace(/-/g, '');
+    const titel = urlaub.has(t.k) ? 'Urlaub' : t.ft;
     zeilen.push(
       'BEGIN:VEVENT',
-      `UID:urlaub-${start}@urlaubsplaner`,
+      `UID:${urlaub.has(t.k) ? 'urlaub' : 'frei'}-${start}@urlaubsplaner`,
       `DTSTAMP:${stempel}`,
       `DTSTART;VALUE=DATE:${start}`,
       `DTEND;VALUE=DATE:${ende}`,
-      'SUMMARY:Urlaub',
+      `SUMMARY:${titel}`,
       'TRANSP:TRANSPARENT',
       'END:VEVENT'
     );
@@ -597,7 +605,7 @@ function speichern() {
   try {
     localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify({
       jahr: zustand.jahr, land: zustand.land, tage: zustand.tage, mehrarbeit: zustand.mehrarbeit,
-      ferien: zustand.ferien, urlaub: zustand.urlaub,
+      ferien: zustand.ferien, heiligabend: zustand.heiligabend, urlaub: zustand.urlaub,
     }));
   } catch (e) { /* Speicher nicht verfügbar: App funktioniert trotzdem */ }
 }
@@ -612,6 +620,7 @@ function laden() {
     if (Number.isInteger(d.tage) && d.tage >= 0 && d.tage <= 365) zustand.tage = d.tage;
     if (typeof d.mehrarbeit === 'number' && d.mehrarbeit >= 0 && d.mehrarbeit <= 5000) zustand.mehrarbeit = d.mehrarbeit;
     if (typeof d.ferien === 'boolean') zustand.ferien = d.ferien;
+    if (typeof d.heiligabend === 'boolean') zustand.heiligabend = d.heiligabend;
     if (d.urlaub && typeof d.urlaub === 'object') zustand.urlaub = d.urlaub;
   } catch (e) { /* ungültiger Speicherinhalt wird ignoriert */ }
 }
@@ -630,11 +639,12 @@ function formularAusZustand() {
   $('mehrarbeit').value = String(zustand.mehrarbeit);
   $('land').value = zustand.land;
   $('ferien').checked = zustand.ferien;
+  $('heiligabend').checked = zustand.heiligabend;
 }
 
 async function aktualisiere() {
   const data = await ladeDaten(zustand.jahr);
-  const tagesliste = baueTagesliste(zustand.jahr, zustand.land, data);
+  const tagesliste = baueTagesliste(zustand.jahr, zustand.land, data, zustand.heiligabend);
   const urlaub = urlaubsSet(tagesliste);
   letzteAnsicht = { tagesliste, urlaub, data };
   const vorschlagKeys = new Set(vorschlag.flatMap(p => p.keys));
@@ -684,6 +694,11 @@ function init() {
   });
   $('land').addEventListener('change', e => {
     zustand.land = e.target.value;
+    setzeVorschlagZurueck();
+    aktualisiere();
+  });
+  $('heiligabend').addEventListener('change', e => {
+    zustand.heiligabend = e.target.checked;
     setzeVorschlagZurueck();
     aktualisiere();
   });

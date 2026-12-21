@@ -35,16 +35,16 @@ jobs:
           else
             echo "geaendert=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Commit und Push auf main
+      - name: Commit und Push auf den Ausgangs-Branch (main im Betrieb)
         if: steps.diff.outputs.geaendert == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data
           git commit -m "Ferien-Daten aktualisieren ($(date -u +%Y-%m))"
-          git push origin HEAD:main
+          git push origin HEAD:${GITHUB_REF_NAME}
 
   deploy:
     needs: update
-    if: needs.update.outputs.geaendert == 'true'
+    if: needs.update.outputs.geaendert == 'true' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/pages.yml

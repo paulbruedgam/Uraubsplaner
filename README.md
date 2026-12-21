@@ -16,16 +16,11 @@ Live: https://paulbruedgam.github.io/Uraubsplaner/
 
 ## Daten
 
-| Datei | Inhalt | Stand |
-|---|---|---|
-| `public/data/ferien-2027.json` | Schulferien aus dem KMK-Ferienkalender 2026/2027 | KMK, Stand 09.10.2025 |
-| `public/data/ferien-2028.json` | leer, noch keine verifizierte Quelle | – |
+Die Schulferien für die Jahre aktuelles Jahr bis +9 werden monatlich von `scripts/update-ferien.mjs` aus der OpenHolidays API (`openholidaysapi.org`) erzeugt und nach `public/data/ferien-JAHR.json` geschrieben. Manuell gepflegte Overrides in `overrides/` haben Vorrang.
 
 Bekannte Lücken:
-- Herbstferien 2027 und Weihnachtsferien 2027/2028 fehlen, weil sie im KMK-Kalender 2026/2027 nicht enthalten sind.
-- Für 2028 liegen keine verifizierten Ferientermine vor.
-
-Ferien-Daten werden von Hand aus der jeweiligen KMK-Tabelle übernommen. Vor einer Aktualisierung die Quelle prüfen.
+- Die Abdeckung der API je Bundesland und Jahr wird im Job-Log ausgewiesen. Fehlende Länder zeigt die App als Hinweis an.
+- Overrides werden von Hand aus KMK-Tabelle und Landesseiten übernommen. Vor einer Aktualisierung die Quelle prüfen.
 
 ## Lokal starten
 
@@ -55,6 +50,6 @@ public/fonts/       IBM Plex Sans und Mono (SIL Open Font License)
 - Auswählbare Jahre: aktuelles Jahr bis aktuelles Jahr + 9.
 - Feiertage werden für jedes Jahr berechnet.
 - Schulferien stammen aus `public/data/ferien-JAHR.json`. Die Datei wird vom Workflow `.github/workflows/update-ferien.yml` monatlich (1. des Monats) über `scripts/update-ferien.mjs` erzeugt und direkt auf `main` committet. Der Workflow startet danach das Pages-Deployment.
-- Quellen: Community-Daten (ICS, `paulbrejla/ferien-api-data`) und die manuell gepflegten KMK-Tabellen in `overrides/`. Overrides haben Vorrang. Abweichungen zwischen beiden stehen in der Job-Zusammenfassung.
+- Quellen: OpenHolidays API (`openholidaysapi.org`, kein Schlüssel nötig) für Schulferien je Bundesland und Jahr, sowie manuell gepflegte Overrides in `overrides/` (KMK-Tabellen und Landesseiten). Overrides haben Vorrang. Abweichungen zwischen Overrides und API stehen in der Job-Zusammenfassung.
 - Fehlt ein Bundesland oder ein Jahr in der Quelle, zeigt die App einen Hinweis an. Nur Feiertage werden dann dargestellt.
 - Damit der Workflow pushen kann: Repository-Einstellung „Settings → Actions → General → Workflow permissions“ auf „Read and write permissions“ setzen.

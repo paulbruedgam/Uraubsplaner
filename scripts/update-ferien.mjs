@@ -1,14 +1,13 @@
 // Erzeugt public/data/ferien-JAHR.json für das aktuelle Jahr und die folgenden neun Jahre.
 //
 // Quellen:
-// 1. Community-Daten: ferien-api-data (ICS-Dateien, https://github.com/paulbrejla/ferien-api-data)
-// 2. Overrides: overrides/ferien-JAHR.json (manuell aus der KMK-Tabelle übernommen).
-//    Overrides haben Vorrang vor der Community-Quelle, wenn sich Zeiträume überschneiden.
+// 1. OpenHolidays API (https://www.openholidaysapi.org), Schulferien je Bundesland und Jahr.
+//    Kein Schlüssel nötig. endDate ist inklusiv.
+// 2. Overrides: overrides/ferien-JAHR.json (manuell aus der KMK-Tabelle oder den Landesseiten).
+//    Overrides haben Vorrang vor der API, wenn sich Zeiträume überschneiden.
 //
-// Abgleich: Jeder Override-Eintrag wird mit den Community-Daten verglichen. Abweichungen
+// Abgleich: Jeder Override-Eintrag wird mit den API-Daten verglichen. Abweichungen
 // werden gemeldet, aber nicht übernommen. Die Ausgabe landet in der Job-Zusammenfassung.
-//
-// Lokaler Test: FERIEN_QUELLE_DIR=/pfad/zu/resources/de node scripts/update-ferien.mjs
 
 import { readFile, writeFile, mkdir, appendFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -18,8 +17,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AUSGABE = path.join(ROOT, 'public', 'data');
 const OVERRIDES = path.join(ROOT, 'overrides');
-const QUELLE_URL = 'https://raw.githubusercontent.com/paulbrejla/ferien-api-data/main/resources/de';
-const QUELLE_LOKAL = process.env.FERIEN_QUELLE_DIR || '';
+const API_URL = 'https://openholidaysapi.org/SchoolHolidays';
+const QUELLE_NAME = 'OpenHolidays API (https://www.openholidaysapi.org)';
 
 const LAENDER = [
   { code: 'BW', name: 'Baden-Württemberg', datei: 'baden-württemberg' },
@@ -46,61 +45,37 @@ const JAHRE = Array.from({ length: 10 }, (_, i) => startJahr + i);
 const stand = heute.toISOString().slice(0, 10);
 
 const berichte = [];      // Zeilen für die Job-Zusammenfassung
-const abweichungen = []; // Abgleich Override gegen Community-Daten
+const abweichungen = []; // Abgleich Override gegen API-Daten
 const warnungen = [];
 
-// ---------- ICS lesen ----------
+// ---------- OpenHolidays API lesen ----------
 
-function ausICSDatum(s) {
-  return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
-}
-
-function parseICS(text) {
-  const zeilen = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
-  const ereignisse = [];
-  let ev = null;
-  for (const z of zeilen) {
-    if (z === 'BEGIN:VEVENT') { ev = {}; continue; }
-    if (z === 'END:VEVENT') { if (ev && ev.start && ev.summary) ereignisse.push(ev); ev = null; continue; }
-    if (!ev) continue;
-    const idx = z.indexOf(':');
-    if (idx < 0) continue;
-    const schluessel = z.slice(0, idx).split(';')[0];
-    const wert = z.slice(idx + 1).trim();
-    if (schluessel === 'DTSTART') ev.start = ausICSDatum(wert.slice(0, 8));
-    if (schluessel === 'DTEND') ev.ende = ausICSDatum(wert.slice(0, 8));
-    if (schluessel === 'SUMMARY') ev.summary = wert;
-  }
-  return ereignisse;
-}
-
-// DTEND ist in dieser Quelle inklusiv (geprüft an den Bayern-Daten 2025).
-function zuEintrag(ev, landName, jahr) {
-  const bis = ev.ende && ev.ende >= ev.start ? ev.ende : ev.start;
-  const art = ev.summary
-    .replace(new RegExp(`\\s*${landName}\\s+${jahr}`), '')
-    .trim();
-  return { art, von: ev.start, bis };
-}
-
-// Dateinamen können in NFC oder NFD vorliegen (ü ist dann zwei Zeichen), daher beide Schreibweisen probieren.
-async function ladeICS(land, jahr) {
-  const dateiname = `ferien_${land.datei}_${jahr}.ics`;
+// Liefert die Schulferien eines Bundeslandes für ein Jahr als { art, von, bis }.
+// bis ist inklusiv. null bedeutet: Abruf fehlgeschlagen, leeres Array: keine Daten für das Jahr.
+async function ladeFerien(land, jahr) {
+  const url = new URL(API_URL);
+  url.searchParams.set('countryIsoCode', 'DE');
+  url.searchParams.set('languageIsoCode', 'DE');
+  url.searchParams.set('validFrom', `${jahr}-01-01`);
+  url.searchParams.set('validTo', `${jahr}-12-31`);
+  url.searchParams.set('subdivisionCode', `DE-${land.code}`);
   try {
-    if (QUELLE_LOKAL) {
-      const ziel = dateiname.normalize('NFC');
-      const gefunden = (await readdir(QUELLE_LOKAL)).find(f => f.normalize('NFC') === ziel);
-      if (!gefunden) return null;
-      return await readFile(path.join(QUELLE_LOKAL, gefunden), 'utf8');
+    const antwort = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!antwort.ok) {
+      warnungen.push(`OpenHolidays ${land.code} ${jahr}: HTTP ${antwort.status}`);
+      return null;
     }
-    for (const form of ['NFC', 'NFD']) {
-      const name = dateiname.normalize(form);
-      const antwort = await fetch(`${QUELLE_URL}/${encodeURIComponent(name)}`);
-      if (antwort.ok) return await antwort.text();
-    }
-    return null;
+    const daten = await antwort.json();
+    return daten
+      .filter(e => (e.subdivisions || []).some(u => u.code === `DE-${land.code}`))
+      .map(e => {
+        const name = (e.name || []).find(n => n.language === 'DE') || (e.name || [])[0];
+        return { art: name ? name.text : 'Schulferien', von: e.startDate, bis: e.endDate };
+      })
+      .filter(e => e.von && e.bis)
+      .sort((a, b) => (a.von < b.von ? -1 : a.von > b.von ? 1 : 0));
   } catch (fehler) {
-    warnungen.push(`ICS ${dateiname} konnte nicht geladen werden: ${fehler.message}`);
+    warnungen.push(`OpenHolidays ${land.code} ${jahr} konnte nicht abgerufen werden: ${fehler.message}`);
     return null;
   }
 }
@@ -116,18 +91,18 @@ async function ladeOverrides(jahr) {
 
 const ueberschneidet = (a, b) => a.von <= b.bis && b.von <= a.bis;
 
-// Vergleich: Override gegen Community-Daten, Abweichungen in die Berichtsliste
-function abgleichen(jahr, landCode, overrideEintraege, icsEintraege) {
+// Vergleich: Override gegen API-Daten, Abweichungen in die Berichtsliste
+function abgleichen(jahr, landCode, overrideEintraege, apiEintraege) {
   for (const o of overrideEintraege) {
-    const treffer = icsEintraege.filter(i => ueberschneidet(i, o));
+    const treffer = apiEintraege.filter(i => ueberschneidet(i, o));
     if (treffer.length === 0) {
-      abweichungen.push(`- ${jahr} ${landCode}: Override „${o.art}“ (${o.von}–${o.bis}) hat keine Entsprechung in der Community-Quelle.`);
+      abweichungen.push(`- ${jahr} ${landCode}: Override „${o.art}“ (${o.von}–${o.bis}) hat keine Entsprechung in der API.`);
       continue;
     }
     const exakt = treffer.some(i => i.von === o.von && i.bis === o.bis);
     if (!exakt) {
       const t = treffer[0];
-      abweichungen.push(`- ${jahr} ${landCode}: „${o.art}“ laut KMK ${o.von}–${o.bis}, Community ${t.von}–${t.bis} (${t.art}).`);
+      abweichungen.push(`- ${jahr} ${landCode}: „${o.art}“ laut KMK ${o.von}–${o.bis}, API ${t.von}–${t.bis} (${t.art}).`);
     }
   }
 }
@@ -138,19 +113,19 @@ async function baueJahr(jahr) {
   const overrides = await ladeOverrides(jahr);
   const ferien = {};
   const fehlend = [];
-  const community = [];
+  const abgerufen = [];
 
   for (const land of LAENDER) {
-    const text = await ladeICS(land, jahr);
-    const ics = text ? parseICS(text).map(ev => zuEintrag(ev, land.name, jahr)) : [];
+    const abruf = await ladeFerien(land, jahr);
+    const api = abruf || [];
     const ov = overrides[land.code] || [];
 
-    if (ics.length) community.push(land.code);
-    if (ov.length) abgleichen(jahr, land.code, ov, ics);
+    if (api.length) abgerufen.push(land.code);
+    if (ov.length) abgleichen(jahr, land.code, ov, api);
 
     const zusammen = [
       ...ov,
-      ...ics.filter(i => !ov.some(o => ueberschneidet(i, o))),
+      ...api.filter(i => !ov.some(o => ueberschneidet(i, o))),
     ].sort((a, b) => (a.von < b.von ? -1 : a.von > b.von ? 1 : 0));
 
     if (zusammen.length) ferien[land.code] = zusammen;
@@ -162,13 +137,10 @@ async function baueJahr(jahr) {
   if (abgedeckt < LAENDER.length) {
     hinweise.push(`Für ${LAENDER.length - abgedeckt} von ${LAENDER.length} Bundesländern liegen noch keine Ferientermine vor.`);
   }
-  if (community.length < LAENDER.length) {
-    hinweise.push(`Herbst- und Weihnachtsferien sind nicht für alle Bundesländer verfügbar (Community-Daten: ${community.length} von ${LAENDER.length} Bundesländern).`);
-  }
   return {
-    community: community.length,
+    api: abgerufen.length,
     jahr,
-    quelle: 'Community-Daten ferien-api-data (ICS, https://github.com/paulbrejla/ferien-api-data), Overrides aus der KMK-Tabelle, soweit vorhanden',
+    quelle: `${QUELLE_NAME}, Overrides aus KMK-Tabelle und Landesseiten, soweit vorhanden`,
     stand,
     hinweis: hinweise.join(' ') || null,
     fehlend,
@@ -185,7 +157,7 @@ async function main() {
     const datei = path.join(AUSGABE, `ferien-${jahr}.json`);
     await writeFile(datei, JSON.stringify(daten, null, 2) + '\n', 'utf8');
     const abgedeckt = LAENDER.length - daten.fehlend.length;
-    berichte.push(`- ${jahr}: ${abgedeckt} von ${LAENDER.length} Bundesländern mit Daten, davon ${daten.community} aus der Community-Quelle`);
+    berichte.push(`- ${jahr}: ${abgedeckt} von ${LAENDER.length} Bundesländern mit Daten, davon ${daten.api} aus der OpenHolidays-API`);
   }
 
   console.log(berichte.join('\n'));
@@ -195,7 +167,7 @@ async function main() {
   if (process.env.GITHUB_STEP_SUMMARY) {
     const zusammenfassung = ['## Ferien-Aktualisierung', '', ...berichte, ''];
     if (warnungen.length) zusammenfassung.push('### Warnungen', '', ...warnungen.map(w => `- ${w}`), '');
-    if (abweichungen.length) zusammenfassung.push('### Abweichungen zur KMK-Tabelle', '', ...abweichungen, '');
+    if (abweichungen.length) zusammenfassung.push('### Abweichungen zwischen Overrides und API', '', ...abweichungen, '');
     await appendFile(process.env.GITHUB_STEP_SUMMARY, zusammenfassung.join('\n'), 'utf8');
   }
 }
